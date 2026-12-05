@@ -1,0 +1,42 @@
+\subsection{Sign Convention and Units}
+\label{sec:conventions}
+
+Active power, reactive power and current are positive in the direction towards the AC grid, at every port of a
+station and on the AC and the DC side alike:
+\begin{itemize}
+  \item a rectifier has $P < 0$ at its PCC and at its DC terminal, an inverter $P > 0$ at both;
+  \item $Q > 0$ is reactive power supplied by the station to the AC grid;
+  \item losses are positive: the loss of an element is the power at its grid-side port minus the power at its other
+        port, both in this convention, e.g.\ $P_{loss\_cv} = P_{dc} - P_{ac}$ for the converter.
+\end{itemize}
+
+The units are metric, Table~\ref{tab:units}. With these units
+\begin{itemize}
+  \item $\mathrm{kV} \cdot \mathrm{kA} = \mathrm{MW}$ and $\mathrm{kA}^2 \cdot \Omega = \mathrm{MW}$;
+  \item $\mathrm{V} \cdot \mathrm{kA} = \mathrm{kW}$ for the semiconductor losses.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}} & \textbf{Remark} \\
+    \midrule
+    voltage & kV & AC line-to-line RMS; DC pole-to-ground unless stated as the voltage across a converter \\
+    current & kA & \\
+    active power & MW & \\
+    reactive power & Mvar & \\
+    apparent power & MV$\cdot$A & \\
+    resistance & $\Omega$ & \\
+    inductance & mH & \\
+    capacitance & mF & \\
+    length & km & \\
+    temperature & $^{\circ}$C & \\
+    cooling water flow & l/min & per cold plate \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Units of the load flow}
+  \label{tab:units}
+\end{table}
+\FloatBarrier

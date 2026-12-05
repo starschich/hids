@@ -1,0 +1,72 @@
+% What each layer does during a run of stored cases, run_all() (after View 3 of
+% hvdc-loadflow/docs/architecture.html, brought to hvdc_lf 0.53.0; without the command-line layer). Hand-made TikZ.
+% Solid arrows: calls; dashed arrows: answers. Lanes 0..5 from the top, phases 1..6 from the left.
+\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\scriptsize,
+    task/.style={draw=black!60, rounded corners=0.6mm, minimum width=1.95cm, minimum height=0.95cm,
+                 align=center, fill=white, inner sep=0.5mm},
+    call/.style={-{Latex[length=1.6mm]}, line width=0.25mm},
+    back/.style={-{Latex[length=1.6mm]}, line width=0.25mm, densely dashed},
+    lane/.style={font=\ttfamily\scriptsize, anchor=west},
+    lanenote/.style={font=\sffamily\tiny, text=black!60, anchor=west},
+    phase/.style={font=\sffamily\scriptsize\bfseries, text=black!70},
+    data/.style={font=\ttfamily\tiny, align=center}]
+  \def\lw{2.55}  % width of the lane label column
+  \def\pw{2.15} % width of one phase column
+  \def\lh{1.2}  % height of one lane
+  % lane bands and labels
+  \foreach \l/\n/\d in {0/{services/}/{runs the process},
+                        1/{db/repository.py}/{reads and writes data}, 2/{MongoDB}/{keeps the documents},
+                        3/{station/ \textperiodcentered{} link/}/{solvers: order of the elements},
+                        4/{components/}/{element equations}, 5/{models}/{data handed over}} {
+    \pgfmathsetmacro{\y}{-\l*\lh}
+    \ifodd\l\relax\else \fill[black!4] (0, \y+0.5*\lh) rectangle (\lw+6*\pw, \y-0.5*\lh); \fi
+    \node[lane] at (0.05, \y+0.15) {\n};
+    \node[lanenote] at (0.05, \y-0.2) {\d};
+  }
+  \draw[black!30] (0, 0.5*\lh) -- (\lw+6*\pw, 0.5*\lh);
+  \draw[black!30] (0, -5.5*\lh) -- (\lw+6*\pw, -5.5*\lh);
+  \draw[black!30] (\lw, 0.5*\lh+0.5) -- (\lw, -5.5*\lh);
+  \foreach \p/\t in {1/START, 2/LOAD, 3/SOLVE, 4/CHECK, 5/STORE, 6/REPORT}
+    \node[phase] at (\lw+\p*\pw-0.5*\pw, 0.5*\lh+0.25) {\t};
+  % loop over the cases
+  \draw[black!50, densely dotted, line width=0.3mm, rounded corners=1mm]
+    (\lw+1*\pw+0.06, 0.5*\lh-0.05) rectangle (\lw+5*\pw-0.08, -4.5*\lh+0.05);
+  \node[font=\sffamily\tiny, text=black!60, anchor=south east] at (\lw+5*\pw-0.12, -4.5*\lh+0.07)
+    {repeated for each case of the configuration};
+  % tasks: \task{name}{phase}{lane}{text}
+  \newcommand{\task}[4]{\node[task] (#1) at (\lw+#2*\pw-0.5*\pw, -#3*\lh) {#4};}
+  \task{start}{1}{0}{Start the run\\\texttt{run\_all()}}
+  \task{one}{2}{0}{One case\\\texttt{run\_case()}}
+  \task{read}{2}{1}{Read case and\\configuration}
+  \task{docs}{2}{2}{Return\\documents}
+  \task{hand}{3}{0}{Hand over\\\texttt{solve()}}
+  \task{steps}{3}{3}{Run the\\procedure}
+  \task{calc}{3}{4}{Calculate element\\\texttt{calculate()}}
+  \task{checks}{4}{3}{Totals and checks\\balance, limits}
+  \task{store}{5}{0}{Store the result\\\texttt{save\_result()}}
+  \task{write}{5}{1}{Write result\\case id, version}
+  \task{insert}{5}{2}{Insert document\\\texttt{results}}
+  \task{collect}{6}{0}{Collect\\ok or failed}
+  % calls and answers
+  \draw[call] (start.east) -- (one.west);
+  \draw[call] ([xshift=-2mm]one.south) -- ([xshift=-2mm]read.north);
+  \draw[back] ([xshift=2mm]read.north) -- ([xshift=2mm]one.south);
+  \draw[call] ([xshift=-2mm]read.south) -- ([xshift=-2mm]docs.north);
+  \draw[back] ([xshift=2mm]docs.north) -- ([xshift=2mm]read.south);
+  \draw[call] (one.east) -- (hand.west);
+  \draw[call] (hand.south) -- (steps.north);
+  \draw[call] ([xshift=-2mm]steps.south) -- ([xshift=-2mm]calc.north);
+  \draw[back] ([xshift=2mm]calc.north) -- ([xshift=2mm]steps.south);
+  \draw[call] (steps.east) -- (checks.west);
+  \draw[back] (checks.north) |- node[pos=0.75, above, font=\ttfamily\tiny] {result} (store.west);
+  \draw[call] ([xshift=-2mm]store.south) -- ([xshift=-2mm]write.north);
+  \draw[back] ([xshift=2mm]write.north) -- ([xshift=2mm]store.south);
+  \draw[call] ([xshift=-2mm]write.south) -- ([xshift=-2mm]insert.north);
+  \draw[back] ([xshift=2mm]insert.north) -- ([xshift=2mm]write.south);
+  \draw[back] (store.east) -- (collect.west);
+  % data handed over per phase
+  \foreach \p/\t in {1/{configuration\\name, version}, 2/{StationConfiguration\\LinkConfiguration\\StationCase\\LoadFlowCase},
+                     3/{AcNetworkResult \ldots\\DcLineResult\\one per element}, 4/{StationStudyResult\\CaseResult\\with warnings},
+                     5/{result\\$\rightarrow$ document}, 6/{RunSummary\\result and error ids}}
+    \node[data] at (\lw+\p*\pw-0.5*\pw, -5*\lh) {\t};
+\end{tikzpicture}

@@ -1,0 +1,32 @@
+% =============================================================
+%  Chapter -- Model Set-up
+%  The set-up of the load flow model; one file per subsection:
+%    levels.tex       levels of the model, data groups
+%                     (Figure link-overview, Tables data-groups, operating-point)
+%    conventions.tex  sign convention and units (Table units)
+%    components.tex   components and calculation modules
+%                     (Tables component-package, methods, presets)
+%    layers.tex       software layers, run of stored cases (Table layers;
+%                     Figures layers, run-sequence)
+%    setup.tex        set-up of a link, services and notebooks
+%                     (Tables setup-steps, notebooks)
+%    storage.tex      storage in MongoDB (Table collections)
+%  Figures, hand-made TikZ after hvdc-loadflow/docs/architecture.html:
+%    fig/link_modules.tex  View 1, with Glyphwright symbols
+%                          (template/glyphwright, path set in .latexmkrc)
+%    fig/layers.tex        View 2
+%    fig/run_sequence.tex  View 3
+%  Sources: [1] hvdc_lf, src/hvdc_lf (components, station, link, services,
+%  db), examples/*.ipynb. The example data are in example-smp/example-data.tex.
+% =============================================================
+\section{Model Set-up}
+\label{sec:model-setup}
+
+This chapter describes how the load flow model is set up in \texttt{hvdc\_lf}~[1].
+
+\input{model-setup/levels}
+\input{model-setup/conventions}
+\input{model-setup/components}
+\input{model-setup/layers}
+\input{model-setup/setup}
+\input{model-setup/storage}

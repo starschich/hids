@@ -1,0 +1,34 @@
+\subsection{Storage}
+\label{sec:model-storage}
+
+The data are stored in MongoDB, Table~\ref{tab:collections}. The documents are linked to each other by identifier
+and version:
+\begin{itemize}
+  \item a configuration links to the component versions it uses and holds none of their data;
+  \item a converter links to its semiconductor in the same way;
+  \item a case links to its configuration;
+  \item a result links to its case and to the configuration version it was calculated with.
+\end{itemize}
+A component version that a configuration links to cannot be deleted.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    \textbf{Collection} & \textbf{Content} & \multicolumn{1}{c}{\textbf{Key}} \\
+    \midrule
+    \texttt{ac\_networks}, \texttt{ac\_lines}, \texttt{transformers}, \texttt{converters} & component data &
+      name + version \\
+    \texttt{semiconductors} & IGBT modules, linked by converters & name + version \\
+    \texttt{reactors} & arm and DC reactors & name + version \\
+    \texttt{dc\_lines} & DC line conductors and cables per kilometre & name + version \\
+    \texttt{configurations} & stations and links, links to the components only & name + version \\
+    \texttt{cases} & operating points of a configuration & identifier \\
+    \texttt{results} & load flow results of a case & identifier \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Collections of the database}
+  \label{tab:collections}
+\end{table}
+\FloatBarrier

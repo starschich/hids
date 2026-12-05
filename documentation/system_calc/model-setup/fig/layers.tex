@@ -1,0 +1,40 @@
+% Software layers of hvdc_lf and their dependencies (after View 2 of hvdc-loadflow/docs/architecture.html,
+% brought to hvdc_lf 0.53.0; the command-line tool cli.py is left out, Section cli). Hand-made TikZ. Arrows point
+% from caller to callee.
+\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\footnotesize,
+    layer/.style={draw=black!60, rounded corners=0.8mm, minimum height=1.15cm, align=center, fill=white},
+    note/.style={font=\sffamily\scriptsize, text=black!65},
+    call/.style={-{Latex[length=2mm]}, line width=0.3mm},
+    uses/.style={densely dashed, line width=0.2mm, draw=black!55}]
+  \node[layer, minimum width=6.4cm] (svc) at (7, 5.5)
+    {{\ttfamily services/}\\[0.5mm] {\scriptsize define \textperiodcentered{} calculate \textperiodcentered{}
+     check \textperiodcentered{} save and load \textperiodcentered{} run stored cases}};
+  \node[layer, minimum width=5.4cm] (solver) at (3.6, 3.6)
+    {{\ttfamily station/solver.py \textperiodcentered{} link/solver.py}\\[0.5mm]
+     {\scriptsize order of the elements \textperiodcentered{} iterations \textperiodcentered{} checks}};
+  \node[layer, minimum width=5.4cm] (db) at (10.4, 3.6)
+    {{\ttfamily db/repository.py}\\[0.5mm]
+     {\scriptsize documents $\leftrightarrow$ models \textperiodcentered{} versions \textperiodcentered{} links}};
+  \node[layer, minimum width=5.4cm] (comp) at (3.6, 1.7)
+    {{\ttfamily components/} (8 packages)\\[0.5mm]
+     {\scriptsize model \textperiodcentered{} calculation methods \textperiodcentered{} tests, each}};
+  \node[layer, minimum width=2.4cm, densely dashed] (fakes) at (-0.4, 3.6)
+    {{\ttfamily fakes.py}\\[0.5mm] {\scriptsize idealised elements}};
+  % MongoDB cylinder
+  \node[cylinder, shape border rotate=90, draw=black!60, aspect=0.25, minimum width=2.6cm, minimum height=1.3cm,
+        fill=white, font=\ttfamily\footnotesize] (mongo) at (10.4, 1.7) {MongoDB};
+  \node[layer, minimum width=12.2cm, minimum height=1.0cm] (models) at (7, -0.2)
+    {{\ttfamily station/ \textperiodcentered{} link/} --- study models\\[0.5mm]
+     {\scriptsize configuration \textperiodcentered{} case \textperiodcentered{} result; the component models are
+      in \texttt{components/}}};
+  % calls
+  \draw[call] (svc.south west) ++(1.2, 0) -- (solver.north);
+  \draw[call] (svc.south east) ++(-1.2, 0) -- (db.north);
+  \draw[call] (solver.south) -- node[right, note] {\texttt{Calculators()}} (comp.north);
+  \draw[call, densely dashed] (fakes.south) |- node[pos=0.25, left, note, align=right] {\texttt{IDEAL}\\tests only}
+    ([yshift=-3mm]comp.west);
+  \draw[call] (db.south) -- (mongo.north);
+  % uses
+  \draw[uses] (comp.south) -- node[right, note] {uses} (comp.south |- models.north);
+  \draw[uses] ([xshift=-1.6cm]db.south) -- node[left, note] {uses} ([xshift=-1.6cm]db.south |- models.north);
+\end{tikzpicture}

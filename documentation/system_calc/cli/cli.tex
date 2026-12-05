@@ -1,0 +1,88 @@
+% =============================================================
+%  Chapter -- Command-Line Tool
+%  The command hvdc-lf (src/hvdc_lf/cli.py): database selection, the
+%  commands (Table cli-commands) and the run of stored cases.
+%  Sources: [1] hvdc_lf, src/hvdc_lf/cli.py, services/studies.py,
+%  pyproject.toml (entry point), docs/migrate.md.
+% =============================================================
+\section{Command-Line Tool}
+\label{sec:cli}
+
+The command-line tool \texttt{hvdc-lf} is the module \texttt{src/hvdc\_lf/cli.py}, installed with the package as the
+command \texttt{hvdc-lf} (entry point \texttt{hvdc\_lf.cli:main} in \texttt{pyproject.toml})~[1]. It administrates the
+database across the layers of Section~\ref{sec:model-layers}:
+\begin{itemize}
+  \item all commands but one read or write the database directly through the repository
+        (\texttt{db/repository.py});
+  \item the command \texttt{run} calculates stored cases through \texttt{run\_all} of \texttt{services/studies.py}, with
+        the same solvers as the services;
+  \item no command uses the component, station or link services of Section~\ref{sec:model-notebooks}.
+\end{itemize}
+The calculations of this report are the same whether a case is calculated in a notebook or with the command-line
+tool.
+
+\subsection{Database}
+
+The tool uses the database of the settings file \texttt{hvdc-lf.toml}, as the services and the notebooks do. Three
+options change it for one call:
+\begin{itemize}
+  \item \texttt{-{}-uri}: the MongoDB server;
+  \item \texttt{-{}-db}: the name of the database;
+  \item \texttt{-{}-in-memory}: an in-memory database for trials, nothing is kept.
+\end{itemize}
+The command \texttt{hvdc-lf settings} shows which database is used and where the setting comes from.
+
+\subsection{Commands}
+
+Table~\ref{tab:cli-commands} lists the commands, grouped by their task.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Command} & \textbf{Task} & \textbf{Calls} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Set-up}} \\
+    \texttt{settings} & database in use and the source of the setting & settings \\
+    \texttt{presets [names]} & store the preset components, configurations and default cases & \texttt{presets.install} \\
+    \texttt{migrate [-{}-check]} & bring a database of an older version up to date; \texttt{-{}-check} only reports
+      & repository \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Component catalogue}} \\
+    \texttt{catalogue list [-{}-type]} & list the stored component versions & repository \\
+    \texttt{catalogue add <file> -{}-type} & store a component version from a JSON file & repository \\
+    \texttt{catalogue status <id> <status>} & set a version to draft, released or superseded & repository \\
+    \texttt{catalogue used-by <id>} & configurations that link to a component version & repository \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Configurations and cases}} \\
+    \texttt{list} & list the stored stations and links & repository \\
+    \texttt{import-config <file>} & store a station or link configuration from a JSON file & repository \\
+    \texttt{import-cases <file> -{}-config} & store operating points of a configuration from a JSON file
+      & repository \\
+    \texttt{update-refs -{}-config} & new configuration version with the latest released component versions
+      & repository \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Calculation and results}} \\
+    \texttt{run -{}-config [-{}-version]} & calculate all stored cases of a configuration and store the results
+      & \texttt{services.run\_all} \\
+    \texttt{show -{}-case <id>} & stored results of a case: DC current, power, losses, efficiency, warnings
+      & repository \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Commands of the command-line tool \texttt{hvdc-lf}}
+  \label{tab:cli-commands}
+\end{table}
+
+\subsection{Run of Stored Cases}
+
+\texttt{hvdc-lf run -{}-config <name>} finds the configuration (latest version unless \texttt{-{}-version} is given) and
+calls \texttt{run\_all}, Figure~\ref{fig:run-sequence}. For each stored case of the configuration, \texttt{run\_case}
+\begin{enumerate}
+  \item reads the case and its configuration from the repository;
+  \item calls the station solver or the link solver, by the kind of the configuration;
+  \item stores the result, linked to the case and to the configuration version.
+\end{enumerate}
+A case that fails is recorded with its error and does not stop the others. The command prints the number of
+results and of failed cases, and the error of each failed case.
+\FloatBarrier

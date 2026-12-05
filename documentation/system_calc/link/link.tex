@@ -1,27 +1,31 @@
 % =============================================================
-%  Chapter -- Link
-%  Subsections: Operating point and direction, DC circuit, Solution
-%  procedures, Link totals and checks, Worked example (Table points).
-%  Tables and values: fig/points_table.tex, fig/link_values.tex, generated
-%  by fig/link_example.py from tools/example_data.py.
-%  Sources: [1] hvdc_lf, src/hvdc_lf/link/case.py, link/solver.py.
+%  Chapter -- Link Calculation
+%  Subsections: Power definition locations (Table link-reference), DC line
+%  calculation (resistance, voltage drop and losses, current for a given
+%  power, DC circuit), Load flow calculation (the four procedures, link
+%  totals and checks). The example is in example-smp/link.tex.
+%  Sources: [1] hvdc_lf, src/hvdc_lf/link/case.py, link/solver.py,
+%  components/dc_line/calc.py.
 % =============================================================
-\section{Link}
+\section{Link Calculation}
 \label{sec:link}
 
 A link consists of two stations A and B, each calculated as in Section~\ref{sec:station}, and the DC line of
-Section~\ref{sec:dc-line} between their DC terminals. The link configuration holds the two stations, the DC line and
-the topology; the rectifier and the inverter are not part of it. Both stations may have the same design or different
-ones.
+Section~\ref{sec:dc-line} between their DC terminals. The link configuration (Section~\ref{sec:model-levels}) does
+not define which station is the rectifier; the operating point does. Both stations may have the same design or
+different ones.
 
-\subsection{Operating Point and Direction}
+\subsection{Power Definition Locations}
 \label{sec:link-point}
 
-The operating point of a link gives, at both PCCs, the voltage, frequency, reactive power, tap position and auxiliary
-power, the DC voltage $U_{dpe\_rec}$ at the rectifier DC terminal, the conductor temperature and the cooling data of
-both converters. The active power is given at exactly one of four points, signed as for a single station:
-$P_{pcc\_a}$, $P_{pcc\_b}$ (PCC of station A or B) or $P_{dc\_a}$, $P_{dc\_b}$ (DC terminal of station A or B, all
-poles). The station at which the power is given is the rectifier if the power is negative, the inverter if it is
+The operating point of a link holds the values of Table~\ref{tab:operating-point}; the DC voltage $U_{dpe\_rec}$ is
+given at the rectifier DC terminal. The active power is given at exactly one of four points, signed as for a single
+station:
+\begin{itemize}
+  \item $P_{pcc\_a}$ or $P_{pcc\_b}$ at the PCC of station A or B;
+  \item $P_{dc\_a}$ or $P_{dc\_b}$ at the DC terminal of station A or B, all poles.
+\end{itemize}
+The station at which the power is given is the rectifier if the power is negative, the inverter if it is
 positive; the other station takes the other role. Seen from the power flow, the given point is one of four
 references, which select the solution procedure of Section~\ref{sec:link-procedures}, Table~\ref{tab:link-reference}.
 
@@ -47,7 +51,47 @@ references, which select the solution procedure of Section~\ref{sec:link-procedu
   \label{tab:link-reference}
 \end{table}
 
-\subsection{DC Circuit}
+\subsection{DC Line Calculation}
+\label{sec:dc-line}
+
+The DC line connects the DC terminals of the two stations of a link. One pole conductor is calculated; a pole may
+consist of $n_{sub}$ conductors in parallel. The line is modelled by its DC resistance; its inductance and
+capacitance have no effect in the steady state. Both pole conductors carry the same current $I_d$ (balanced operation, no current
+in the return path), so the line losses of the link are $n_{pc}$ times those of one pole conductor, $n_{pc} = 2$.
+
+\subsubsection{Resistance}
+
+The conductor data give the DC resistance per kilometre $R'_{ref}$ at the reference temperature $T_{ref}$ and its
+temperature coefficient $\alpha$. The resistance of one pole at the conductor temperature $T$ is
+\begin{equation}
+  R_{pole}(T) = \frac{R'_{ref} \cdot \left( 1 + \alpha \cdot (T - T_{ref}) \right)}{n_{sub}} \cdot l .
+\end{equation}
+The conductor temperature is an operating value; without one the design temperature $T_{design}$ of the line is
+used.
+
+\subsubsection{Voltage drop and losses}
+
+With the voltage $U_{send}$ pole-to-ground at the sending end (rectifier DC terminal) and the pole current $I_d$,
+\begin{align}
+  U_{recv} &= U_{send} - R_{pole} \cdot I_d , &
+  P_{loss\_line} &= R_{pole} \cdot I_d^2 , \\
+  P_{send} &= U_{send} \cdot I_d , &
+  P_{recv} &= U_{recv} \cdot I_d .
+\end{align}
+These powers are per pole and taken as positive in the direction of the power flow. The loading of the line is
+$I_d / (n_{sub} \cdot I_r)$ with the rated current $I_r$ of one conductor, when it is given.
+
+\subsubsection{Current for a given power}
+
+For a power given at the sending end, $I_d = P_{send} / U_{send}$. For a power given at the receiving end,
+$P_{recv} = (U_{send} - R_{pole} \cdot I_d) \cdot I_d$ is a quadratic equation in $I_d$ with the smaller root
+\begin{equation}
+  I_d = \frac{U_{send} - \sqrt{U_{send}^2 - 4 \cdot R_{pole} \cdot P_{recv}}}{2 \cdot R_{pole}} .
+\end{equation}
+A real solution exists up to $P_{recv\_max} = U_{send}^2 / (4 \cdot R_{pole})$; a larger power is rejected. The
+larger root belongs to operation beyond this maximum, with $U_{recv} < U_{send} / 2$, and is not used.
+
+\subsubsection{DC circuit}
 \label{sec:link-dc}
 
 The DC circuit of one pole runs from the converter terminals of the rectifier through its DC reactor, the DC line
@@ -61,7 +105,7 @@ $U_{dpe\_rec}$,
 with $U_{dpe\_inv}$ the voltage at the inverter DC terminal (line end). The converters see
 $U_{dc} = k \cdot U_{dpe\_conv}$ and carry $|P_{dc\_cv}| = k \cdot U_{dpe\_conv} \cdot I_d$ each.
 
-\subsection{Solution Procedures}
+\subsection{Load Flow Calculation}
 \label{sec:link-procedures}
 
 The four procedures use the station chain and the secant search on $P_{pcc}$ of
@@ -100,7 +144,7 @@ tolerance $10^{-6}$\,MW and at most 50 iterations.
   \item Rectifier: secant as for sending DC.
 \end{enumerate}
 
-\subsection{Link Totals and Checks}
+\subsubsection{Link totals and checks}
 \label{sec:link-totals}
 
 The powers at the DC terminals are the converter DC powers of all converters plus the DC reactor losses of all pole
@@ -112,39 +156,4 @@ conductors, both in the sign convention of Section~\ref{sec:conventions}. The li
 The losses must equal the sum of the station losses of both stations and the losses of the $n_{pc}$ pole conductors;
 a difference above $10^{-3}$\,MW is a warning. The limit warnings of both stations (Section~\ref{sec:station}) are
 collected in the link result.
-
-\subsection{Worked Example}
-\label{sec:link-example}
-
-Two stations of the design of Table~\ref{tab:example-data} are joined by the cable of
-Section~\ref{sec:dc-line-example}, with the station operating point of Section~\ref{sec:example-data} at both PCCs and
-$U_{dpe\_rec} = 400$\,kV. With $P_{pcc\_a} = -1000$\,MW station A is the rectifier; $I_d = \lkId$\,kA, the inverter DC
-terminal voltage is $\lkUinv$\,kV, the line losses are $\lkLine$\,MW and the link losses $\lkLoss$\,MW, at an
-efficiency of $\lkEta$\,\%. Table~\ref{tab:link-points} gives this operating point with the power given at each of
-the four points, rows 1 to 4, and two further points. Rows 1 to 4 give the same operating point, with the power taken
-from row 1. In row 5 the power at the PCC of station A is positive, so station B is the rectifier; the DC voltage of
-400\,kV is then given at station B, and the current and the losses are higher than in row 1 for the same power at
-PCC A, because 1000\,MW are now delivered to grid A instead of taken from it. Row 6 is row 1 mirrored: station B takes
-1000\,MW from its grid.
-
-\begin{table}[!ht]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}l c r r r r r r r@{}}
-    \toprule
-    \textbf{Power given} & \multicolumn{1}{c}{\textbf{Rect.}} & \multicolumn{1}{c}{\textbf{$P_{pcc\_a}$}}
-      & \multicolumn{1}{c}{\textbf{$P_{dc\_a}$}} & \multicolumn{1}{c}{\textbf{$P_{dc\_b}$}}
-      & \multicolumn{1}{c}{\textbf{$P_{pcc\_b}$}} & \multicolumn{1}{c}{\textbf{$I_d$}}
-      & \multicolumn{1}{c}{\textbf{Losses}} & \multicolumn{1}{c}{\textbf{Iter.}} \\
-    & & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]}
-      & \multicolumn{1}{c}{[kA]} & \multicolumn{1}{c}{[MW]} & \\
-    \midrule
-    \tablerows{link/fig/points_table}
-    \bottomrule
-  \end{tabular}
-  \caption{Link operating points with the active power given at different points, $U_{dpe\_rec} = 400$\,kV,
-           $U_{pcc} = 345$\,kV and $Q_{pcc} = 0$ at both stations}
-  \label{tab:link-points}
-\end{table}
 \FloatBarrier

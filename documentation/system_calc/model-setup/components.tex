@@ -1,0 +1,79 @@
+\subsection{Components and Calculation Modules}
+\label{sec:model-components}
+
+Every element of Figure~\ref{fig:link-overview} is a package of its own in \texttt{components/}, so that it is
+calculated and tested on its own. All packages have the layout of Table~\ref{tab:component-package}:
+\begin{itemize}
+  \item the function \texttt{calculate(data, \ldots)} runs the method named in the \texttt{method} field of the data
+        and returns the result model, which records the method used;
+  \item the converter calculates with its arm reactor and, with the detailed loss model, with its semiconductor;
+  \item without an AC line the transformer is connected to the PCC; with an AC line it sees the voltage and the
+        power at the station end of the line.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{File} & \textbf{Content, example transformer} \\
+    \midrule
+    \texttt{model.py} & data model with the \texttt{method} field (\texttt{TransformerData}), operating point
+      (\texttt{TransformerInput}), result model (\texttt{TransformerResult}) \\
+    \texttt{calc.py} & one function per method, \texttt{method(data, input)} $\rightarrow$ result, registered with
+      \texttt{@methods.register("simplified")}, \texttt{@methods.register("ideal")}; \texttt{calculate()} dispatches
+      on the \texttt{method} field; rating warnings \\
+    \texttt{tests/} & contract tests, run for every registered method with the data of the component \\
+    \texttt{services/transformer.py} & \texttt{TransformerService}: definition, field tables, calculation and sweeps
+      of data or of a stored component, plausibility checks, save and load; usable without a database \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Layout of a component package, for the transformer}
+  \label{tab:component-package}
+\end{table}
+
+Table~\ref{tab:methods} lists the registered methods; the first one of a component is the default. The method is
+chosen per component in its data, so the two stations of a link can use different methods.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Module} & \textbf{Data model} & \textbf{Methods} \\
+    \midrule
+    \texttt{ac\_network} & \texttt{AcNetworkData} & \texttt{pcc} (voltage given at the PCC) \\
+    \texttt{ac\_line} & \texttt{AcLineData}, \texttt{AcCircuitTypeData} & \texttt{nominal\_pi}, \texttt{series} \\
+    \texttt{transformer} & \texttt{TransformerData} & \texttt{simplified}, \texttt{ideal} \\
+    \texttt{converter} & \texttt{ConverterData} & \texttt{percent\_losses}, \texttt{detailed} \\
+    \texttt{arm\_reactor} & \texttt{ReactorData} & \texttt{rl} (arm current, reactive power, losses) \\
+    \texttt{semiconductor} & \texttt{SemiconductorData} & no method: on-state voltage, conduction power and switching energy of one module, used by the \texttt{detailed} converter \\
+    \texttt{reactor} & \texttt{ReactorData} & \texttt{resistive} (DC reactor) \\
+    \texttt{dc\_line} & \texttt{DcLineData}, \texttt{ConductorData} & \texttt{resistive} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Calculation modules, data models and registered methods; default method first}
+  \label{tab:methods}
+\end{table}
+
+The module \texttt{presets.py} holds ready-made configurations with placeholder data, Table~\ref{tab:presets}. The
+command \texttt{hvdc-lf presets} stores them with their components and default cases in the database.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Preset} & \textbf{Configuration} \\
+    \midrule
+    \texttt{station()} & one station, symmetrical monopole (or bipole), rectifier or inverter by the sign of the
+      power of the case \\
+    \texttt{smp()} & symmetrical monopole, 2 terminals, 1000\,MW, $\pm 400$\,kV, 322\,km overhead line \\
+    \texttt{bip()} & bipole with dedicated metallic return, 2 terminals, 3000\,MW, $\pm 525$\,kV, 322\,km overhead
+      line \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Preset configurations of \texttt{hvdc\_lf}}
+  \label{tab:presets}
+\end{table}
+\FloatBarrier

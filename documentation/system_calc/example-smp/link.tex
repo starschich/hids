@@ -1,0 +1,43 @@
+\subsection{Link}
+\label{sec:link-example}
+
+Two stations of the design of Table~\ref{tab:example-data} are joined by the cable of
+Section~\ref{sec:dc-line-example}, with the station operating point of Section~\ref{sec:example-data} at both PCCs and
+$U_{dpe\_rec} = 400$\,kV. With $P_{pcc\_a} = -1000$\,MW station A is the rectifier, with the results:
+\begin{itemize}
+  \item DC current $I_d = \lkId$\,kA;
+  \item inverter DC terminal voltage $\lkUinv$\,kV;
+  \item line losses $\lkLine$\,MW;
+  \item link losses $\lkLoss$\,MW, efficiency $\lkEta$\,\%.
+\end{itemize}
+Table~\ref{tab:link-points} gives this operating point with the power given at different points:
+\begin{itemize}
+  \item rows 1 to 4: the power given at each of the four points, taken from row 1; all four give the same operating
+        point;
+  \item row 5: $P_{pcc\_a} = +1000$\,MW, so station B is the rectifier and the DC voltage of 400\,kV is given at
+        station B; current and losses are higher than in row 1, because 1000\,MW are delivered to grid A instead of
+        taken from it;
+  \item row 6: row 1 mirrored, station B takes 1000\,MW from its grid.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l c r r r r r r r@{}}
+    \toprule
+    \textbf{Power given} & \multicolumn{1}{c}{\textbf{Rect.}} & \multicolumn{1}{c}{\textbf{$P_{pcc\_a}$}}
+      & \multicolumn{1}{c}{\textbf{$P_{dc\_a}$}} & \multicolumn{1}{c}{\textbf{$P_{dc\_b}$}}
+      & \multicolumn{1}{c}{\textbf{$P_{pcc\_b}$}} & \multicolumn{1}{c}{\textbf{$I_d$}}
+      & \multicolumn{1}{c}{\textbf{Losses}} & \multicolumn{1}{c}{\textbf{Iter.}} \\
+    & & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]} & \multicolumn{1}{c}{[MW]}
+      & \multicolumn{1}{c}{[kA]} & \multicolumn{1}{c}{[MW]} & \\
+    \midrule
+    \tablerows{example-smp/fig/link/points_table}
+    \bottomrule
+  \end{tabular}
+  \caption{Link operating points with the active power given at different points, $U_{dpe\_rec} = 400$\,kV,
+           $U_{pcc} = 345$\,kV and $Q_{pcc} = 0$ at both stations}
+  \label{tab:link-points}
+\end{table}
+\FloatBarrier

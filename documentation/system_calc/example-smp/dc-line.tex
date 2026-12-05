@@ -1,0 +1,31 @@
+\subsection{DC Line}
+\label{sec:dc-line-example}
+
+The example line is the 300\,km cable of Table~\ref{tab:dc-cable}, one conductor per pole. Its results at
+$U_{send} = 400$\,kV and $I_d = \lkId$\,kA are:
+\begin{itemize}
+  \item pole resistance $\lkRtwenty\,\Omega$ at 20\,$^{\circ}$C and $\lkRseventy\,\Omega$ at 70\,$^{\circ}$C;
+  \item receiving end voltage $\lkUinv$\,kV;
+  \item losses of both pole conductors $\lkLine$\,MW;
+  \item maximum power at the receiving end 15\,480\,MW per pole, 31 times the power of the example.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{@{}l r l@{}}
+    \toprule
+    \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Value}} & \multicolumn{1}{c}{\textbf{Unit}} \\
+    \midrule
+    conductor & \multicolumn{2}{l}{XLPE cable, 2500\,mm$^2$ copper} \\
+    length $l$ & 300 & km \\
+    resistance $R'_{ref}$ at $T_{ref} = 20\,^{\circ}$C & 0.0072 & $\Omega$/km \\
+    temperature coefficient $\alpha$ & 0.00393 & 1/K \\
+    rated current $I_r$ & 2.0 & kA \\
+    design temperature $T_{design}$ & 70 & $^{\circ}$C \\
+    \bottomrule
+  \end{tabular}
+  \caption{DC cable of the example}
+  \label{tab:dc-cable}
+\end{table}
+\FloatBarrier

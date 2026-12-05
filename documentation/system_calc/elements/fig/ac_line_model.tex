@@ -1,0 +1,37 @@
+% Model of the AC line: nominal pi section as a two-port from the PCC (input, port 1) to the transformer terminals
+% (output, port 2), station/ac-side.tex. Currents in the direction of the calculation, from the AC network towards
+% the DC side. Hand-made TikZ in the style of the two-port figures of documentation/design.
+\begin{tikzpicture}[x=0.62cm, y=0.62cm, line width=0.8pt,
+    every node/.style={inner sep=1.5pt, font=\small},
+    rail/.style={atFg, line width=0.8pt},
+    box/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=1.6cm, minimum height=0.5cm},
+    vbox/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=0.55cm, minimum height=1.05cm},
+    term/.style={circle, draw=atFg, fill=atBg, line width=0.8pt, minimum size=4.2pt, inner sep=0pt},
+    dot/.style={circle, fill=atFg, minimum size=3.2pt, inner sep=0pt},
+    flow/.style={atFg, -{Triangle[length=2.4mm,width=2.0mm]}, line width=0.8pt},
+    plab/.style={font=\scriptsize, atFgMuted}]
+  \draw[rail] (0,3.4) -- (13,3.4);
+  \draw[rail] (0,0) -- (13,0);
+  \node[box] at (6.5,3.4) {$\underline{Z}$};
+  \draw[rail] (2.4,3.4) -- (2.4,0);
+  \node[vbox] at (2.4,1.7) {$\underline{Y}_{pcc}$};
+  \draw[rail] (10.6,3.4) -- (10.6,0);
+  \node[vbox] at (10.6,1.7) {$\underline{Y}_{st}$};
+  \node[dot] at (2.4,3.4) {};  \node[dot] at (2.4,0) {};
+  \node[dot] at (10.6,3.4) {}; \node[dot] at (10.6,0) {};
+  \node[term] at (0,3.4) {};  \node[term] at (0,0) {};
+  \node[term] at (13,3.4) {}; \node[term] at (13,0) {};
+  % currents in the direction of the calculation
+  \draw[flow] (-1.8,3.4) -- (-0.8,3.4);   \node[above] at (-1.3,3.5) {$\underline{I}_{pcc}$};
+  \draw[flow] (13.8,3.4) -- (14.8,3.4);   \node[above] at (14.3,3.5) {$\underline{I}_{st}$};
+  \draw[flow] (4.9,4.05) -- (5.9,4.05);   \node[above] at (5.4,4.1) {$\underline{I}_{ser}$};
+  % voltages
+  \draw[flow] (0,3.0) -- (0,0.4);   \node[left=2pt] at (0,1.7) {$\underline{U}_{pcc}$};
+  \draw[flow] (13,3.0) -- (13,0.4); \node[right=2pt] at (13,1.7) {$\underline{U}_{st}$};
+  % labels
+  \node[plab, align=center] at (0,-1.1) {port 1, input: PCC};
+  \node[plab, align=center] at (13,-1.1) {port 2, output: transformer terminals};
+  \node[plab, anchor=north] at (6.5,-1.6)
+    {$\underline{Z} = R + \mathrm{j} \cdot X$ \qquad
+     $\underline{Y}_{x} = \mathrm{j} \cdot B/2 - \mathrm{j} \cdot Q_{r\_x}/U_n^2$};
+\end{tikzpicture}

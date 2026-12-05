@@ -1,0 +1,201 @@
+\subsection{Semiconductor and Cooling}
+\label{sec:thermal}
+
+The semiconductor is the IGBT module with its anti-parallel diode at one switch position of a submodule. Its data
+are a component of their own, taken from the datasheet at one junction temperature:
+\begin{itemize}
+  \item ratings;
+  \item on-state model;
+  \item switching energies;
+  \item thermal model.
+\end{itemize}
+The converter links to it and adds
+\begin{itemize}
+  \item the number of modules in parallel at a switch position;
+  \item the switching frequency;
+  \item the cold plate.
+\end{itemize}
+With these data the converter calculates the losses of Section~\ref{sec:converter-losses} and the junction
+temperatures of the dies in the periodic steady state of one period, without time integration.
+
+\subsubsection{Semiconductor Data}
+\label{sec:semiconductor}
+
+The example module is the Mitsubishi Electric CM1000HG-130XA, 6.5\,kV, 1000\,A, with the data at
+$T_j = 125\,^{\circ}$C~[3], Table~\ref{tab:semiconductor-data}. The on-state voltage of IGBT and diode is modelled
+per module as
+\begin{equation}
+  v_{CE} = v_{0\_igbt} + r_{igbt} \cdot i_C , \qquad v_{EC} = v_{0\_diode} + r_{diode} \cdot i_E ,
+\end{equation}
+fitted through two points of the datasheet at $T_j = 125\,^{\circ}$C:
+\begin{itemize}
+  \item the typical values at 1000\,A, $V_{CE\_sat} = 3.25$\,V and $V_{EC} = 2.80$\,V;
+  \item the typical output characteristics at 500\,A.
+\end{itemize}
+Table~\ref{tab:onstate} compares the model with the datasheet. The points other than 1000\,A are read from the
+characteristics with an accuracy of about $\pm 0.1$\,V. The deviation of the model
+\begin{itemize}
+  \item is at most 0.1\,V from 250\,A to 1000\,A, which covers the module currents of the converter (up to
+        0.69\,kA per module in the example);
+  \item reaches 0.5\,V at 2000\,A.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Value}} & \multicolumn{1}{c}{\textbf{Unit}} & \textbf{Remark} \\
+    \midrule
+    $V_{CES}$, $I_C$ & 6.5, 1000 & kV, A & ratings \\
+    $v_{0\_igbt}$, $r_{igbt}$ & 1.45, 1.80 & V, m$\Omega$ & on-state model, fitted \\
+    $v_{0\_diode}$, $r_{diode}$ & 1.60, 1.20 & V, m$\Omega$ & on-state model, fitted \\
+    $E_{on}$, $E_{off}$, $E_{rec}$ & 11.0, 7.5, 5.1 & J & per pulse at $V_{CC} = 3600$\,V, $I_C = 1000$\,A,
+      $R_{G\_on} = 4.3\,\Omega$, $R_{G\_off} = 39\,\Omega$, $L_s = 150$\,nH, as defined in IEC 60747 \\
+    $R_{th\_jc}$ IGBT, diode & 10.0, 16.0 & K/kW & maximum values \\
+    $R_{th\_cs}$ & 5.0 & K/kW & case to heat sink per module, typical, grease $\lambda = 1$\,W/(m$\cdot$K),
+      80\,$\mu$m \\
+    $T_{jop}$ & 150 & $^{\circ}$C & highest operating junction temperature \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Data of the CM1000HG-130XA at $T_j = 125\,^{\circ}$C~[3]}
+  \label{tab:semiconductor-data}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+    \textbf{Device} & \multicolumn{1}{c}{\textbf{$i$ [kA]}} & \multicolumn{1}{c}{\textbf{Datasheet [V]}}
+      & \multicolumn{1}{c}{\textbf{Model [V]}} & \multicolumn{1}{c}{\textbf{Deviation [V]}} \\
+    \midrule
+    \tablerows{example-smp/fig/thermal/onstate_table}
+    \bottomrule
+  \end{tabular}
+  \caption{On-state model of the CM1000HG-130XA against the datasheet, $T_j = 125\,^{\circ}$C~[3]}
+  \label{tab:onstate}
+\end{table}
+
+The converter scales the switching energies linearly with voltage and current
+(Section~\ref{sec:converter-losses}). The datasheet curves of the energies against current are not linear; below
+1000\,A the linear scaling gives lower energies than the curves.
+
+The transient thermal impedance junction to case is a Foster model, the same for IGBT and diode, with the
+parameters of Table~\ref{tab:foster}:
+\begin{equation}
+  Z_{th\_jc}(t) = R_{th\_jc} \cdot \sum_{i=1}^{4} r_i \cdot \left( 1 - \mathrm{e}^{-t/\tau_i} \right) .
+\end{equation}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+    \textbf{Element $i$} & \multicolumn{1}{c}{\textbf{1}} & \multicolumn{1}{c}{\textbf{2}}
+      & \multicolumn{1}{c}{\textbf{3}} & \multicolumn{1}{c}{\textbf{4}} \\
+    \midrule
+    $r_i$ & 0.0096 & 0.1893 & 0.4044 & 0.3967 \\
+    $\tau_i$ [ms] & 0.1 & 5.8 & 60.2 & 351.2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Foster model of the transient thermal impedance junction to case of the CM1000HG-130XA~[3]}
+  \label{tab:foster}
+\end{table}
+
+With the ratings given, the converter warns when
+\begin{itemize}
+  \item the highest submodule capacitor voltage reaches the blocking voltage $V_{CES}$;
+  \item the peak current per module $I_{arm\_peak} / n_{par}$ exceeds the rated collector current $I_C$.
+\end{itemize} With one module per switch position the example exceeds $I_C$ (1.38\,kA); with two it does not.
+
+\subsubsection{Losses of the Dies}
+\label{sec:die-losses}
+
+The junction temperatures need the losses of each of the four dies T1, D1, T2, D2 of a submodule separately. The
+losses of Section~\ref{sec:converter-losses} are assigned to the dies of the average submodule of an arm, which is
+inserted for the share $n_{ins}(t) / N$ of the time. With the current of one module $i_m = |i_{arm}| / n_{par}$,
+\begin{equation}
+  p_{cond\_igbt} = v_{0\_igbt} \cdot i_m + r_{igbt} \cdot i_m^2 , \qquad
+  p_{cond\_diode} = v_{0\_diode} \cdot i_m + r_{diode} \cdot i_m^2 ,
+\end{equation}
+and the switching powers of one module
+\begin{equation}
+  p_{sw\_igbt} = f_{sw} \cdot (E_{on} + E_{off}) \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} , \qquad
+  p_{sw\_diode} = f_{sw} \cdot E_{rec} \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} ,
+\end{equation}
+the dies of one module carry, for each sample of the period,
+\begin{center}
+  \begin{tabular}{@{}l l l@{}}
+    \toprule
+    & \textbf{Charging current ($-i_{arm} > 0$)} & \textbf{Discharging current} \\
+    \midrule
+    T1 & 0 & $\frac{n_{ins}}{N} \cdot p_{cond\_igbt} + p_{sw\_igbt}$ \\
+    D1 & $\frac{n_{ins}}{N} \cdot p_{cond\_diode} + p_{sw\_diode}$ & 0 \\
+    T2 & $\left( 1 - \frac{n_{ins}}{N} \right) \cdot p_{cond\_igbt} + p_{sw\_igbt}$ & 0 \\
+    D2 & 0 & $\left( 1 - \frac{n_{ins}}{N} \right) \cdot p_{cond\_diode} + p_{sw\_diode}$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+With charging current the IGBT T2 switches and the diode D1 recovers; with discharging current T1 switches and D2
+recovers. The sum over the dies of all $6 \cdot N \cdot n_{par}$ modules equals the conduction and switching losses
+of the converter. The upper and lower arms of a phase are calculated both; the temperatures are reported for the
+hotter one.
+
+\subsubsection{Cold Plate and Water Path}
+\label{sec:cooling}
+
+Each submodule sits on one liquid-cooled cold plate. The heat capacity of the plate and the water keeps the heat sink
+temperature constant over one period, so the cooling path is calculated with the mean losses of the period. The
+$n_{par}$ modules in parallel at a switch position have parallel water paths with the flow $Q_w / n_{par}$ each,
+$Q_w$ the flow per cold plate. Along one path the water passes the module of one switch position and then the module
+of the other (T1/D1 first in the example), so the second module sees water warmed by the first.
+
+The thermal resistance heat sink to water under one module is one value of the converter design, $R_{th\_hw\_ref}$
+at the reference flow $Q_{ref}$, with the flow dependence of the heat transfer coefficient in turbulent flow~[4]:
+\begin{equation}
+  R_{th\_hw}(Q_w) = R_{th\_hw\_ref} \cdot \left( \frac{Q_{ref}}{Q_w} \right)^{0.8} .
+\end{equation}
+The example uses $R_{th\_hw\_ref} = 6$\,K/kW at $Q_{ref} = 10$\,l/min, a value to be replaced by the data of the
+cold plate. For module $j$ along the path with the mean losses $P_j$ (IGBT and diode),
+\begin{align}
+  \Delta T_{w\_j} &= \frac{P_j}{\rho \cdot c_p \cdot Q_w / n_{par}} , &
+  T_{w\_j} &= T_{w\_in} + \sum_{i<j} \Delta T_{w\_i} + \frac{\Delta T_{w\_j}}{2} , \\
+  T_{hs\_j} &= T_{w\_j} + P_j \cdot R_{th\_hw}(Q_w) , &
+  T_{case\_j} &= T_{hs\_j} + P_j \cdot R_{th\_cs} ,
+\end{align}
+with $\rho \cdot c_p = 4.13$\,kJ/(l$\cdot$K) for water at about 50\,$^{\circ}$C ($988\,\mathrm{kg/m^3} \cdot
+4.18\,\mathrm{kJ/(kg \cdot K)}$) and $T_{w\_j}$ the mean water temperature along the module. The water inlet
+temperature $T_{w\_in}$ (default 50\,$^{\circ}$C) and the flow per cold plate $Q_w$ (default $Q_{ref}$) are part of the
+operating point. The water outlet temperature follows from the losses of the cold plate,
+$T_{w\_out} - T_{w\_in} = P_{plate} / (\rho \cdot c_p \cdot Q_w)$.
+
+\subsubsection{Junction Temperature}
+\label{sec:junction}
+
+The junction temperature of a die is the case temperature plus the rise across the Foster network of
+Section~\ref{sec:semiconductor}, driven by the die losses $p(t)$ of Section~\ref{sec:die-losses}. The losses are
+periodic, so the temperatures are as well, and the network is linear. Each Foster element $R_i = r_i \cdot R_{th\_jc}$,
+$\tau_i$ is solved exactly for losses that are constant within each of the $M$ samples of length
+$\Delta t = 1 / (f \cdot M)$:
+\begin{equation}
+  \vartheta_i(n+1) = a_i \cdot \vartheta_i(n) + (1 - a_i) \cdot R_i \cdot p(n) , \qquad
+  a_i = \mathrm{e}^{-\Delta t / \tau_i} .
+\end{equation}
+The periodic steady state requires $\vartheta_i(M) = \vartheta_i(0)$, which gives the start value directly:
+\begin{equation}
+  \vartheta_i(0) = \frac{\sum_{n=0}^{M-1} a_i^{M-1-n} \cdot (1 - a_i) \cdot R_i \cdot p(n)}{1 - a_i^M} .
+\end{equation}
+One pass over the period from this start value gives the temperature rise; no transient has to settle. The
+junction temperature is
+\begin{equation}
+  T_j(n) = T_{case} + \sum_{i=1}^{4} \vartheta_i(n) .
+\end{equation}
+Its mean over the period is $T_{case} + R_{th\_jc} \cdot \overline{p}$. The two short time constants (0.1\,ms and
+5.8\,ms) set the ripple over the 16.7\,ms period at 60\,Hz; the long ones (60\,ms, 351\,ms) mainly add to the mean.
+A junction temperature above $T_{jop}$ is a warning.
+
+The model holds the loss data at the junction temperature of the semiconductor data (125\,$^{\circ}$C); the
+dependence of the losses on the calculated junction temperature is not iterated. $R_{th\_jc}$ is a maximum value of
+the datasheet, so the junction temperatures are upper values for the given losses.
+\FloatBarrier

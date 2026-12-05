@@ -1,0 +1,68 @@
+% Link of the load flow model with the calculation module of each element; the AC networks belong to the AC grids,
+% outside the stations, as in View 1 (after View 1 of
+% hvdc-loadflow/docs/architecture.html, brought to hvdc_lf 0.53.0). Hand-made TikZ (block diagram, not a single-line diagram); the apparatus symbols are
+% Glyphwright \pic's (template/glyphwright, gw/bus40-r90, gw/res, gw/xfmr2, gw/vsc, gw/rct). Units: mm.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\sffamily\small,
+    box/.style={draw=black!35, rounded corners=1mm, minimum width=21mm, minimum height=26mm},
+    wire/.style={line width=0.3mm},
+    module/.style={font=\ttfamily\small, anchor=north},
+    data/.style={font=\ttfamily\scriptsize, anchor=north, text=black!70},
+    extra/.style={font=\ttfamily\scriptsize, anchor=north, text=black!55},
+    bracket/.style={draw=black!50, line width=0.2mm}]
+  % element boxes: x = 24 mm pitch; 0..4 station A, 5 DC line, 6..10 station B
+  \foreach \i in {0,...,10} { \node[box] (b\i) at (24*\i, 0) {}; }
+  % AC wires (single line) and DC wires (two pole conductors)
+  \draw[wire] (-16, 0) -- (24*3-9, 0);
+  \draw[wire] (24*7+9, 0) -- (24*10+16, 0);
+  \foreach \y in {3.75, -3.75} { \draw[wire] (24*3+8.75, \y) -- (24*7-8.75, \y); }
+  % symbols
+  % station A from x = 0, station B mirrored about x = 120 (converter B turned the other way: AC on the right)
+  \foreach \x/\s/\r in {0/1/90, 240/-1/-90} {
+    \pic[scale=0.3] at (\x, 0) {gw/bus40-r90};                                        % AC network: PCC
+    \fill[white] (\x+\s*24-6, -2.5) rectangle (\x+\s*24+6, 2.5);
+    \pic[scale=0.75, rotate=90] at (\x+\s*24, 0) {gw/res};                            % AC line
+    \fill[white] (\x+\s*48-8, -6) rectangle (\x+\s*48+8, 6);
+    \pic[scale=0.5] at (\x+\s*48, 0) {gw/xfmr2};                                      % transformer
+    \fill[white] (\x+\s*72-9, -9) rectangle (\x+\s*72+9, 9);
+    \pic[scale=0.5, rotate=\r, gw/no label] at (\x+\s*72, 0) {gw/vsc};               % converter
+    \foreach \y in {3.75, -3.75} {
+      \fill[white] (\x+\s*96-5, \y-2) rectangle (\x+\s*96+5, \y+2);
+      \pic[scale=0.65, rotate=90] at (\x+\s*96, \y) {gw/rct};                         % DC reactor, each pole
+    }
+  }
+  \node[font=\scriptsize] at (24*5-8, 6.5) {$+$};
+  \node[font=\scriptsize] at (24*5-8, -6.5) {$-$};
+  % names below the symbols
+  \foreach \i/\t in {0/AC network, 1/AC line, 2/Transformer, 3/Converter, 4/DC reactor, 5/DC line,
+                     6/DC reactor, 7/Converter, 8/Transformer, 9/AC line, 10/AC network} {
+    \node[font=\sffamily\scriptsize, anchor=south] at (24*\i, -12.5) {\t};
+  }
+  % calculation module and data model below the boxes
+  \foreach \i/\m/\d in {0/ac\_network/AcNetworkData, 1/ac\_line/AcLineData, 2/transformer/TransformerData,
+                        3/converter/ConverterData, 4/reactor/ReactorData, 5/dc\_line/DcLineData,
+                        6/reactor/ReactorData, 7/converter/ConverterData, 8/transformer/TransformerData,
+                        9/ac\_line/AcLineData, 10/ac\_network/AcNetworkData} {
+    \node[module] at (24*\i, -15) {\m};
+    \node[data] at (24*\i, -20) {\d};
+  }
+  \foreach \i in {3, 7} {
+    \node[extra] at (24*\i, -24) {+ arm\_reactor};
+    \node[extra] at (24*\i, -27.5) {+ semiconductor};
+  }
+  \foreach \i in {1, 9} { \node[extra] at (24*\i, -24) {(optional)}; }
+  \node[extra] at (24*5, -24) {+ ConductorData};
+  % brackets: AC grids (with the AC network at the PCC), stations, DC line, link
+  \foreach \a/\b/\t in {0/0/{AC grid A}, 1/4/{Station A \textperiodcentered{} \texttt{StationConfiguration}},
+                        5/5/{DC line}, 6/9/{Station B \textperiodcentered{} \texttt{StationConfiguration}},
+                        10/10/{AC grid B}} {
+    \draw[bracket] (24*\a-11, 15) -- (24*\a-11, 17) -- (24*\b+11, 17) -- (24*\b+11, 15);
+    \node[anchor=south] at (12*\a+12*\b, 17.5) {\t};
+  }
+  \draw[bracket] (24*1-11, 26) -- (24*1-11, 28) -- (24*9+11, 28) -- (24*9+11, 26);
+  \node[anchor=south] at (24*5, 28.5) {Link \textperiodcentered{} \texttt{LinkConfiguration}};
+  % PCC of each station, where U, f, P, Q of the operating point are given
+  \foreach \x in {12, 228} {
+    \draw[black!50, densely dashed, line width=0.2mm] (\x, 14) -- (\x, -29);
+    \node[font=\sffamily\scriptsize, anchor=north] at (\x, -29.5) {PCC};
+  }
+\end{tikzpicture}

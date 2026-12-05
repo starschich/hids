@@ -1,0 +1,78 @@
+\subsection{Levels of the Model}
+\label{sec:model-levels}
+
+The model has three levels, Figure~\ref{fig:link-overview}:
+\begin{itemize}
+  \item \textbf{Component.} Each element of the single-line diagram is a component with its own data model,
+        calculation methods and service:
+        \begin{itemize}
+          \item AC network: the AC grid behind the PCC, where voltage, frequency and power of the operating point
+                are given;
+          \item AC line (optional);
+          \item converter transformer;
+          \item converter, with its arm reactors and its semiconductor;
+          \item DC reactor;
+          \item DC line.
+        \end{itemize}
+        The semiconductor is a component that the converter links to. The conductor data per kilometre are a
+        component that the DC line links to, as the circuit type is for the AC line.
+  \item \textbf{Station.} A station configuration (\texttt{StationConfiguration}) names the components of one
+        station from the PCC to the station DC terminal and its topology, together with the AC network it is
+        connected to. The AC network is the boundary of the station at the PCC, not a part of it
+        (Figure~\ref{fig:link-overview}). The station is calculated in a chain from the PCC to the station DC
+        terminal (Section~\ref{sec:station}).
+  \item \textbf{Link.} A link configuration (\texttt{LinkConfiguration}) names station A, station B and the DC line
+        between their DC terminals, with the topology and the return path (Section~\ref{sec:link}). The two stations
+        may use the same components or different ones.
+\end{itemize}
+
+\begin{sidewaysfigure}
+  \centering
+  \resizebox{\linewidth}{!}{\input{model-setup/fig/link_modules}}
+  \caption{Point-to-point link in the load flow model with the component, station and link levels; the AC networks
+           belong to the AC grids beyond the PCCs; below each element its calculation module in \texttt{components/}
+           and its data model}
+  \label{fig:link-overview}
+\end{sidewaysfigure}
+
+The data of a calculation fall into the three groups of Table~\ref{tab:data-groups}. A configuration holds no
+operating values. The operating mode of a station is not part of its data either: the sign of the given active
+power decides whether a station works as rectifier or inverter, and for a link which station is the rectifier.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Group} & \textbf{Content} & \textbf{Stored} \\
+    \midrule
+    Component data & design values of one component, with its calculation method & once per version in the
+      collection of the component type \\
+    Configuration & components of a station or a link, topology & as links to the component versions \\
+    Operating point (case) & values that change with the operation, Table~\ref{tab:operating-point} & per
+      configuration \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Data groups of a calculation}
+  \label{tab:data-groups}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Location} & \textbf{Operating values} \\
+    \midrule
+    one point of the link & active power, at a PCC or at a station DC terminal (Section~\ref{sec:link-point}) \\
+    each PCC & voltage, frequency, reactive power, tap position, auxiliary power \\
+    each converter & cooling water inlet temperature and flow \\
+    rectifier DC terminal & DC voltage pole-to-ground \\
+    DC line & conductor temperature \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Values of an operating point}
+  \label{tab:operating-point}
+\end{table}
+
+\FloatBarrier

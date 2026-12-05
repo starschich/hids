@@ -8,8 +8,12 @@
 \section{Verification}
 \label{sec:verification}
 
-The calculation is verified on three levels: contracts that every calculation method of a component must fulfil,
-plausibility checks of a calculated operating point, and the automated test suite of \texttt{hvdc\_lf}~[1].
+The calculation is verified on three levels:
+\begin{itemize}
+  \item contracts that every calculation method of a component must fulfil;
+  \item plausibility checks of a calculated operating point;
+  \item the automated test suite of \texttt{hvdc\_lf}~[1].
+\end{itemize}
 
 \subsection{Component Contracts}
 
@@ -30,36 +34,69 @@ Every calculation method of a component is tested against the same contract, ind
 Each component, the station and the link have a plausibility check that calculates an operating point and tests
 physical relations on the result, each with the result pass or FAIL:
 \begin{itemize}
-  \item \textbf{Converter:} power balance, $I_{dc} = P_{dc}/U_{dc}$, internal voltage and modulation index, higher
-        modulation index with more capacitive reactive power, no-load point, arm current RMS value from the waveform
-        against $(I_{dc}/3)^2 + (I_{ac}/2)^2$, Kirchhoff's current law at the phase node, each arm absorbing one sixth
-        of the losses, the submodule voltage limit, symmetry of the upper and lower arm losses.
-  \item \textbf{Station:} operation from the sign of the given power, the given values reached, continuity of
-        voltage and power between the elements, balance of each element and of the station,
-        $I_d = P_{dc\_cv} / (2 \cdot U_{dpe\_conv})$.
-  \item \textbf{Link:} direction from the sign, the given power reached at its point, signs at the four points,
-        the DC voltage at the rectifier terminal equal to the line sending end, $U_{dpe\_rec} - U_{dpe\_inv} =
-        R_{pole} \cdot I_d$, DC line balance, station balances, link balance, and the same operating point when the
-        power is given at each of the other three points (current, both PCC powers and inverter DC voltage within a
-        relative $10^{-6}$).
+  \item \textbf{Converter:}
+        \begin{itemize}
+          \item power balance and $I_{dc} = P_{dc}/U_{dc}$;
+          \item internal voltage and modulation index;
+          \item higher modulation index with more capacitive reactive power;
+          \item no-load point;
+          \item arm current RMS value from the waveform against $(I_{dc}/3)^2 + (I_{ac}/2)^2$;
+          \item Kirchhoff's current law at the phase node;
+          \item each arm absorbing one sixth of the losses;
+          \item submodule voltage limit;
+          \item symmetry of the upper and lower arm losses.
+        \end{itemize}
+  \item \textbf{Station:}
+        \begin{itemize}
+          \item operation from the sign of the given power;
+          \item the given values reached;
+          \item continuity of voltage and power between the elements;
+          \item balance of each element and of the station;
+          \item $I_d = P_{dc\_cv} / (2 \cdot U_{dpe\_conv})$.
+        \end{itemize}
+  \item \textbf{Link:}
+        \begin{itemize}
+          \item direction from the sign and the given power reached at its point;
+          \item signs at the four points;
+          \item DC voltage at the rectifier terminal equal to the line sending end;
+          \item $U_{dpe\_rec} - U_{dpe\_inv} = R_{pole} \cdot I_d$;
+          \item balances of the DC line, the stations and the link;
+          \item the same operating point when the power is given at each of the other three points: current, both
+                PCC powers and inverter DC voltage within a relative $10^{-6}$.
+        \end{itemize}
 \end{itemize}
 The last link check is the one shown in rows 1 to 4 of Table~\ref{tab:link-points}.
 
 \subsection{Thermal Model}
 
 The closed-form periodic steady state of Section~\ref{sec:junction} is compared with a time integration of the same
-Foster network: half-sine losses of 2\,kW peak in 360 samples per period at 60\,Hz, $R_{th\_jc} = 10$\,K/kW and the
-Foster data of Section~\ref{sec:semiconductor}, integrated over 500 periods from zero. The temperature rise at the
-start of the period agrees within a relative $10^{-6}$, the mean rise equals $R_{th\_jc} \cdot \overline{p}$ within
-a relative $10^{-3}$, and constant losses give no ripple and the rise $R_{th\_jc} \cdot p$. In the worked example the
-mean junction temperatures satisfy $\overline{T_j} = T_{case} + R_{th\_jc} \cdot \overline{p}$
-(Table~\ref{tab:thermal-dies}, e.g.\ T1: $62.7 + 10.0 \cdot 0.870 = 71.4\,^{\circ}$C), and the die losses of all
-$6 \cdot 240 \cdot 2$ modules add up to 5.557\,MW, the conduction and switching losses of the converter
-(Table~\ref{tab:converter-losses}).
+Foster network, integrated over 500 periods from zero, with
+\begin{itemize}
+  \item half-sine losses of 2\,kW peak in 360 samples per period at 60\,Hz;
+  \item $R_{th\_jc} = 10$\,K/kW and the Foster data of Table~\ref{tab:foster}.
+\end{itemize}
+The results agree:
+\begin{itemize}
+  \item the temperature rise at the start of the period within a relative $10^{-6}$;
+  \item the mean rise equals $R_{th\_jc} \cdot \overline{p}$ within a relative $10^{-3}$;
+  \item constant losses give no ripple and the rise $R_{th\_jc} \cdot p$.
+\end{itemize}
+In the worked example
+\begin{itemize}
+  \item the mean junction temperatures satisfy $\overline{T_j} = T_{case} + R_{th\_jc} \cdot \overline{p}$
+        (Table~\ref{tab:thermal-dies}, e.g.\ T1: $62.7 + 10.0 \cdot 0.870 = 71.4\,^{\circ}$C);
+  \item the die losses of all $6 \cdot 240 \cdot 2$ modules add up to 5.557\,MW, the conduction and switching losses
+        of the converter (Table~\ref{tab:converter-losses}).
+\end{itemize}
 
 \subsection{Test Suite}
 
-The test suite of \texttt{hvdc\_lf} 0.52.0 holds 27 test modules with the contracts above, the plausibility checks,
-the solvers of station and link, the catalogue and the database. It gives 460 passed and 2 skipped tests. The
-notebooks of the components, the station and the link in \texttt{examples/} run the plausibility checks on the
+The test suite of \texttt{hvdc\_lf} 0.53.0 holds 27 test modules and gives 460 passed and 2 skipped tests. It
+covers
+\begin{itemize}
+  \item the contracts and the plausibility checks above;
+  \item the solvers of station and link;
+  \item the catalogue and the database.
+\end{itemize}
+The notebooks of the components, the station and the link in \texttt{examples/} run the plausibility checks on the
 example data of Section~\ref{sec:example-data}.

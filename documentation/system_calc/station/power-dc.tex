@@ -1,0 +1,17 @@
+\subsection{Power Definition on the DC Side}
+\label{sec:station-dc-power}
+
+With $P_{dc}$ given at the station DC terminal (all poles), the DC side is known directly:
+\begin{equation}
+  I_d = \frac{|P_{dc}|}{n_{conv} \cdot k \cdot U_{dpe}} , \qquad
+  U_{dpe\_conv} = U_{dpe} \pm R_{dcr} \cdot I_d , \qquad
+  P_{dc\_cv}^{target} = \mp k \cdot U_{dpe\_conv} \cdot I_d ,
+\end{equation}
+upper signs for a rectifier ($P_{dc} < 0$). The PCC power is the root of
+\begin{equation}
+  F(P_{pcc}) = P_{dc\_cv}(P_{pcc}) - P_{dc\_cv}^{target} ,
+\end{equation}
+where $P_{dc\_cv}(P_{pcc})$ is the converter DC power from the AC chain at the fixed converter voltage. The root is
+found by the secant method, starting from $P_{pcc} = n_{conv} \cdot P_{dc\_cv}^{target}$ and 1.01 times that value,
+with the tolerance $10^{-9}$\,MW and at most 50 iterations.
+\FloatBarrier

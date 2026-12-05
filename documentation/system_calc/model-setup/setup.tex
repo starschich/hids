@@ -1,0 +1,91 @@
+\subsection{Set-up of a Link}
+\label{sec:model-steps}
+
+A link is set up and calculated in the steps of Table~\ref{tab:setup-steps}, with the services
+\begin{itemize}
+  \item \texttt{st = StationService.connect()} for the stations and their components;
+  \item \texttt{dl = DcLineService.connect()} for the DC line;
+  \item \texttt{ls = LinkService.connect()} for the link.
+\end{itemize}
+Every \texttt{define} call validates the data and raises an error for impossible values; \texttt{input} returns a
+description of the problems instead of the operating point when its values are impossible. A station alone is
+calculated with steps 1, 2 and 5 to 8 and the same calls of \texttt{st}.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{1}{c}{\textbf{Step}} & \textbf{Task} & \textbf{Call} \\
+    \midrule
+    1 & components of a station & \texttt{st.define\_ac\_network}\newline \texttt{st.define\_circuit\_type}\newline
+      \texttt{st.define\_ac\_line}\newline \texttt{st.define\_transformer}\newline
+      \texttt{st.define\_semiconductor}\newline \texttt{st.define\_converter}\newline
+      \texttt{st.define\_arm\_reactor}\newline \texttt{st.define\_dc\_reactor} \\
+    2 & station from its components (data or names of saved components) & \texttt{st.define(name, ...)} \\
+    3 & DC line: conductor per kilometre, then the line & \texttt{dl.define\_type}\newline \texttt{dl.define} \\
+    4 & link from two stations and the DC line & \texttt{ls.define(name, station\_a, station\_b, dc\_line)} \\
+    5 & operating point & \texttt{ls.input(...)} \\
+    6 & load flow & \texttt{ls.calculate(link, inp)} \\
+      & result tables & \texttt{ls.overview}\newline \texttt{ls.chain}\newline \texttt{ls.losses} \\
+    7 & plausibility checks (Section~\ref{sec:verification}) & \texttt{ls.plausibility(link, inp)} \\
+    8 & storage of the link & \texttt{ls.save(link)} \\
+      & storage of the operating point and its result & \texttt{ls.save\_result(link, inp, name)} \\
+    9 & listing of the database & \texttt{DatabaseService.connect().contents()} \\
+      & loading & \texttt{ls.load}\newline \texttt{ls.load\_case}\newline \texttt{ls.load\_result} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Steps of the set-up and calculation of a link with the services}
+  \label{tab:setup-steps}
+\end{table}
+
+Saving a link first adds its components to their collections:
+\begin{itemize}
+  \item data already stored under the same name are reused;
+  \item changed data become the next version of that name;
+  \item saving the same link again writes nothing new.
+\end{itemize}
+The database service only lists. Every listing has a column with the service call that loads the element, e.g.\
+\texttt{TransformerService.connect().load("T 1150 MVA 345/420 kV", 1)}.
+
+\subsubsection{Services and notebooks}
+\label{sec:model-notebooks}
+
+Each component has one service and one notebook in \texttt{examples/}, Table~\ref{tab:notebooks}. The notebooks of
+the components have the same sections in the same order:
+\begin{enumerate}
+  \item set-up;
+  \item field tables;
+  \item definition of the data;
+  \item operating point;
+  \item calculation;
+  \item plausibility checks;
+  \item saving and loading;
+  \item test suite.
+\end{enumerate}
+The station and link notebooks define their components without table outputs, since these are shown in the
+component notebooks.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Notebook} & \textbf{Service} & \textbf{Content} \\
+    \midrule
+    \texttt{transformer} & \texttt{TransformerService} & converter transformer, tap changer, loading studies \\
+    \texttt{ac\_line} & \texttt{AcLineService} & circuit types and AC lines \\
+    \texttt{converter} & \texttt{ConverterService} & MMC, losses, capacitors, temperatures \\
+    \texttt{semiconductor} & \texttt{SemiconductorService} & IGBT module data, on-state model, thermal model \\
+    \texttt{arm\_reactor} & \texttt{ArmReactorService} & arm and DC reactors \\
+    \texttt{dc\_line} & \texttt{DcLineService} & conductors and DC lines \\
+    \texttt{dc\_bipole} & \texttt{DcBipoleService} & DC lines of a bipole with return conductor \\
+    \texttt{station} & \texttt{StationService} & one station, PCC to DC terminal \\
+    \texttt{link} & \texttt{LinkService} & two stations and the DC line \\
+    \texttt{database} & \texttt{DatabaseService} & listings of the database, loading with the services \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Notebooks and services of \texttt{hvdc\_lf}}
+  \label{tab:notebooks}
+\end{table}
+\FloatBarrier

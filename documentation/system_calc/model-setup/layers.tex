@@ -1,0 +1,71 @@
+\subsection{Software Layers}
+\label{sec:model-layers}
+
+The package is divided into layers with one task each, Table~\ref{tab:layers}:
+\begin{itemize}
+  \item the equations of an element are only in its component package;
+  \item the order of the calculation is only in the solvers;
+  \item the storage is only in the repository.
+\end{itemize}
+A layer calls only the layers below it in the table. Figure~\ref{fig:layers} shows the dependencies; the arrows
+point from the caller to the callee. The solvers receive the calculation functions of the components as one bundle
+(\texttt{Calculators}); the solver tests replace them by idealised elements, \texttt{IDEAL} in the module
+\texttt{fakes.py} of the link tests. The study models of \texttt{station/} and \texttt{link/} are used by the solvers
+and by the repository; the component models stay in \texttt{components/}.
+
+\begin{figure}[!ht]
+  \centering
+  \input{model-setup/fig/layers}
+  \caption{Software layers of \texttt{hvdc\_lf} and their dependencies; solid arrows: calls, dashed lines: use of
+           the study models}
+  \label{fig:layers}
+\end{figure}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Task} & \textbf{Not part of it} \\
+    \midrule
+    \texttt{services/} & user interface: define, input, calculate, plausibility, save and load; one service per
+      component, \texttt{StationService}, \texttt{LinkService}, \texttt{DatabaseService} (listings)
+      & equations, document layout \\
+    \texttt{station/}, \texttt{link/} & configuration, case and result models; \texttt{solver.py}: order of the
+      elements, iterations, totals, balance and limit checks & equations of an element, storage \\
+    \texttt{components/} & one package per element: data and result model (\texttt{model.py}), calculation methods
+      (\texttt{calc.py}), contract tests & other elements, iterations, storage \\
+    \texttt{db/repository.py} & documents to models and back, versions, references between configurations and
+      components, migrations & equations, order of the calculation \\
+    MongoDB & documents in the collections of Table~\ref{tab:collections} & everything else \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Software layers of \texttt{hvdc\_lf}, from the user interface down to the database}
+  \label{tab:layers}
+\end{table}
+
+The database to be used is defined in one settings file, \texttt{hvdc-lf.toml}, which the services, the notebooks
+and the command-line tool read. The command-line tool \texttt{cli.py} administrates the database across the layers
+and is described in Section~\ref{sec:cli}; it is not shown in Figure~\ref{fig:layers}.
+
+\subsubsection{Run of stored cases}
+\label{sec:model-run}
+
+The function \texttt{run\_all} of \texttt{services/studies.py} calculates all stored cases of a configuration and stores
+their results; the command \texttt{hvdc-lf run} calls it (Section~\ref{sec:cli}). Figure~\ref{fig:run-sequence} shows the task of each layer in the six phases of the run:
+\begin{itemize}
+  \item each row is a layer, each box the task of that layer in that phase;
+  \item solid arrows are calls, dashed arrows the answers;
+  \item the bottom row gives the data models handed between the layers in each phase;
+  \item the dotted frame is repeated for each case.
+\end{itemize}
+A case that fails is recorded with its error and does not stop the run; the summary lists the result identifiers
+and the failed cases.
+
+\begin{figure}[!ht]
+  \centering
+  \input{model-setup/fig/run_sequence}
+  \caption{Tasks of the layers during a run of the stored cases of a configuration, \texttt{run\_all}}
+  \label{fig:run-sequence}
+\end{figure}
+\FloatBarrier

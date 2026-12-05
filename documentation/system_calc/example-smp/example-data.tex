@@ -1,0 +1,38 @@
+\subsection{Example Data}
+\label{sec:example-data}
+
+The worked examples of this report use one station design, Table~\ref{tab:example-data}. The link joins two stations of this design
+by a 300\,km cable (Section~\ref{sec:dc-line}). The data are placeholders except the semiconductor, which is the
+module of the datasheet~[3]. The station operating point is:
+\begin{itemize}
+  \item $U_{pcc} = 345$\,kV, $Q_{pcc} = 0$, tap position 0;
+  \item $P_{pcc} = -1000$\,MW (rectifier);
+  \item $U_{dpe} = 400$\,kV;
+  \item auxiliary power 500\,kW.
+\end{itemize}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Component} & \textbf{Data} \\
+    \midrule
+    AC network      & 345\,kV, 60\,Hz, voltage band 0.90 to 1.10\,pu \\
+    AC line         & 40\,km OHL, 2 circuits, nominal $\pi$; per circuit $R' = 0.075\,\Omega$/km per sub-conductor,
+                      2 sub-conductors, $X' = 0.360\,\Omega$/km, $C' = 12.5$\,nF/km \\
+    Transformer     & 1150\,MV$\cdot$A, 345/420\,kV, $u_k = 15$\,\%, $P_{cu} = 2500$\,kW, $P_{fe} = 400$\,kW,
+                      $i_0 = 0.2$\,\%, tap $\pm 10$ steps of 1.25\,\% on the line side \\
+    Converter       & half-bridge MMC, $N = 240$ submodules per arm, $u_{sm} = 3.6$\,kV, $C_{sm} = 3.7$\,mF,
+                      2 modules in parallel per switch position, $f_{sw} = 150$\,Hz, 150\,W constant losses per
+                      submodule; cold plate 6\,K/kW per module at 10\,l/min \\
+    Semiconductor   & Mitsubishi Electric CM1000HG-130XA, 6.5\,kV, 1000\,A, data at $T_j = 125\,^{\circ}$C~[3]
+                      (Section~\ref{sec:thermal}) \\
+    Arm reactor     & 50\,mH, 0.1\,$\Omega$ \\
+    DC reactor      & 100\,mH, 0.05\,$\Omega$ per pole \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Example station design of the worked examples (file \texttt{tools/example\_data.py})}
+  \label{tab:example-data}
+\end{table}
+\FloatBarrier

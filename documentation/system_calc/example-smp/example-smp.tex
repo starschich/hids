@@ -1,0 +1,32 @@
+% =============================================================
+%  Chapter -- Example Calculation SMP
+%  The worked examples of the calculation procedures, one file per
+%  subsection, in the order of the chapters:
+%    example-data.tex  example data (Table example-data)
+%    station.tex       station (Tables station-chain, station-losses,
+%                      station-procedures; Figure station-sld)
+%    converter.tex     converter (Tables converter-point, converter-losses,
+%                      converter-capacitors; Figure converter-arm)
+%    thermal.tex       semiconductor and cooling (Tables thermal-modules,
+%                      thermal-dies, thermal-flow; Figure junction)
+%    dc-line.tex       DC line (Table dc-cable)
+%    link.tex          link (Table link-points)
+%  Tables, figures and values: fig/<part>/, each written by its generating
+%  script fig/<part>/<part>_example.py from tools/example_data.py
+%  (hvdc_lf 0.53.0).
+%  Sources: [1] hvdc_lf; [3] datasheet.
+% =============================================================
+\section{Example Calculation SMP}
+\label{sec:examples}
+
+The procedures of Sections~\ref{sec:elements} to~\ref{sec:link} are applied to a symmetrical monopole
+(Section~\ref{sec:system-smp}): a station design and a link of two stations of that design,
+Section~\ref{sec:example-data}. Every number is produced by the generating
+scripts named in the header comments of the files, from the example data in \texttt{tools/example\_data.py}.
+
+\input{example-smp/example-data}
+\input{example-smp/station}
+\input{example-smp/converter}
+\input{example-smp/thermal}
+\input{example-smp/dc-line}
+\input{example-smp/link}

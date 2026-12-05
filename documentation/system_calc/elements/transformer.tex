@@ -1,0 +1,69 @@
+\subsection{Converter Transformer}
+\label{sec:station-transformer}
+
+The transformer model (method \texttt{simplified}) consists of three elements, Figure~\ref{fig:transformer-model}:
+\begin{itemize}
+  \item the no-load admittance $\underline{Y}_0$ on the line side;
+  \item an ideal ratio with the tap changer;
+  \item the short-circuit impedance $\underline{Z}_T$ on the valve side.
+\end{itemize}
+Referred to the valve side,
+\begin{equation}
+  Z_{base} = \frac{U_{r\_valve}^2}{S_r} , \quad
+  Z_k = \frac{u_k}{100} \cdot Z_{base} , \quad
+  R_T = \frac{P_{cu}}{S_r} \cdot Z_{base} , \quad
+  \underline{Z}_T = R_T + \mathrm{j} \cdot \sqrt{Z_k^2 - R_T^2} \cdot \frac{f}{f_r} .
+\end{equation}
+The no-load power $P_{fe} + \mathrm{j} \cdot \tfrac{i_0}{100} \cdot S_r$ at the rated line voltage gives the shunt
+admittance on the line side,
+\begin{equation}
+  \underline{Y}_0 = \frac{P_{fe} - \mathrm{j} \cdot \tfrac{i_0}{100} \cdot S_r}{U_{r\_line}^2} ,
+\end{equation}
+so the no-load power scales with the square of the line voltage. The ratio $n = U_{line} / U_{valve}$ with the tap
+position $t$ and the step $\Delta_t$ in per cent is
+\begin{equation}
+  n = \frac{U_{r\_line} \cdot (1 + t \cdot \Delta_t / 100)}{U_{r\_valve}} \quad \text{(tap on the line side)} ,
+  \qquad
+  n = \frac{U_{r\_line}}{U_{r\_valve} \cdot (1 + t \cdot \Delta_t / 100)} \quad \text{(valve side)} .
+\end{equation}
+
+The transformer is a two-port from the line side (input) to the valve terminals (output), with the currents in the
+direction of the calculation as for the AC line:
+\begin{equation}
+  \begin{bmatrix} \underline{U}_{valve} \\ \underline{I}_{valve} \end{bmatrix}
+  = \underline{M}_{tr} \cdot \begin{bmatrix} \underline{U}_{line} \\ \underline{I}_{1} \end{bmatrix} ,
+  \qquad
+  \underline{M}_{tr} =
+  \begin{bmatrix} 1/n + n \cdot \underline{Z}_T \cdot \underline{Y}_0 & -n \cdot \underline{Z}_T \\
+                  -n \cdot \underline{Y}_0 & n \end{bmatrix} ,
+  \qquad
+  \underline{S}_{valve} = -3 \cdot \underline{U}_{valve} \cdot \underline{I}_{valve}^{*} .
+  \label{eq:st-transformer}
+\end{equation}
+
+\begin{figure}[!ht]
+  \centering
+  \input{elements/fig/transformer_model}
+  \caption{Model of the converter transformer as a two-port from the line side (input) to the valve terminals
+           (output), with the auxiliary power taken ahead of it; currents in the direction of the calculation}
+  \label{fig:transformer-model}
+\end{figure}
+
+The auxiliary power of the station $P_{aux}$ (cooling, control, building services) is part of the operating point and
+a constant load at the line side, $1/n_{conv}$ of it per transformer. A constant power is not a linear element and is
+not part of $\underline{M}_{tr}$; it is taken from the current that arrives at the line side before the transformer:
+\begin{equation}
+  \underline{I}_{1} = -\left( \frac{\underline{S}_{line} + P_{aux} / n_{conv}}{3 \cdot \underline{U}_{line}} \right)^{*} ,
+\end{equation}
+with $\underline{U}_{line}$ the line-side voltage (the station end of the AC line, or the PCC without AC line) and
+$\underline{S}_{line}$ the power of one converter towards the grid. The losses are
+$P_{loss\_tr} = P_{valve} - P_{line} - P_{aux} / n_{conv}$ and the loading is
+$\left| \underline{S}_{line} + P_{aux}/n_{conv} \right| / S_r$. Checks of the tap position and the loading:
+\begin{itemize}
+  \item a tap outside its range is rejected;
+  \item a tap at the end of the range is a warning;
+  \item a loading above 100\,\% is a warning.
+\end{itemize}
+The method \texttt{ideal} is~\eqref{eq:st-transformer} with $\underline{Z}_T = 0$ and $\underline{Y}_0 = 0$: it keeps
+the ratio and the auxiliary power and omits losses and voltage drop.
+\FloatBarrier
