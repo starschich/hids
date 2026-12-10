@@ -2,21 +2,82 @@
 \label{sec:thermal}
 
 The semiconductor is the IGBT module with its anti-parallel diode at one switch position of a submodule. Its data
-are a component of their own, taken from the datasheet at one junction temperature:
-\begin{itemize}
-  \item ratings;
-  \item on-state model;
-  \item switching energies;
-  \item thermal model.
-\end{itemize}
-The converter links to it and adds
-\begin{itemize}
-  \item the number of modules in parallel at a switch position;
-  \item the switching frequency;
-  \item the cold plate.
-\end{itemize}
-With these data the converter calculates the losses of Section~\ref{sec:converter-losses} and the junction
+are a component of their own, taken from the datasheet at one junction temperature; the converter links to it and adds the
+number of modules in parallel, the switching frequency and the cold plate. With these data the converter calculates the losses of Section~\ref{sec:converter-losses} and the junction
 temperatures of the dies in the periodic steady state of one period, without time integration.
+
+Table~\ref{tab:sc-in} lists the inputs, Table~\ref{tab:sc-out} the outputs and Table~\ref{tab:sc-par} the component parameters of the semiconductor and cooling. The semiconductor data are those of the datasheet, Table~\ref{tab:semiconductor-data} for the example module; the cooling data belong to the converter.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $i_{arm}(t)$, $n_{ins}(t)$ & arm current and inserted submodules over one period (converter, Section~\ref{sec:converter-losses}) & kA, -- & -- \\
+    $u_{sm}$ & average submodule capacitor voltage (converter) & kV & \texttt{u\_sm\_kv} \\
+    $f$ & operating frequency & Hz & \texttt{f\_hz} \\
+    $T_{w\_in}$ & water temperature at the cold plate inlet (operating point) & $^{\circ}$C & \texttt{t\_water\_in\_c} \\
+    $Q_w$ & water flow per cold plate (operating point; default $Q_{ref}$) & l/min & \texttt{q\_water\_l\_per\_min} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the semiconductor and cooling calculation}
+  \label{tab:sc-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $P_j$ & losses of the module at position $j$ of the water path, mean over the period & kW & \texttt{p\_kw} \\
+    $T_{w\_j}$, $T_{hs\_j}$, $T_{case\_j}$ & water, heat sink and case temperature at module $j$ & $^{\circ}$C & \texttt{t\_water\_c}, \texttt{t\_heatsink\_c}, \texttt{t\_case\_c} \\
+    $p$ & losses of each die T1, D1, T2, D2, mean and highest & kW & \texttt{p\_mean\_kw}, \texttt{p\_max\_kw} \\
+    $T_j$ & junction temperature of each die, mean and highest over the period, and its ripple & $^{\circ}$C, K & \texttt{t\_j\_mean\_c}, \texttt{t\_j\_max\_c}, \texttt{dt\_j\_pp\_k} \\
+    $T_{w\_out}$ & water temperature at the cold plate outlet & $^{\circ}$C & \texttt{t\_water\_out\_c} \\
+    $P_{plate}$ & losses carried away by the water of one cold plate & kW & \texttt{p\_plate\_kw} \\
+    $R_{th\_hw}$ & thermal resistance heat sink to water at the flow $Q_w$ & K/kW & \texttt{r\_th\_hw\_k\_per\_kw} \\
+    -- & highest junction temperature of all dies and the die it occurs in & $^{\circ}$C & \texttt{t\_j\_max\_c}, \texttt{hottest} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the semiconductor and cooling calculation}
+  \label{tab:sc-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $V_{CES}$, $I_C$ & rated blocking voltage and collector current (semiconductor) & kV, kA & \texttt{v\_ces\_kv}, \texttt{i\_c\_ka} \\
+    $v_{0\_igbt}$, $r_{igbt}$ & on-state model of the IGBT (semiconductor) & V, m$\Omega$ & \texttt{v0\_igbt\_v}, \texttt{r\_igbt\_mohm} \\
+    $v_{0\_diode}$, $r_{diode}$ & on-state model of the diode (semiconductor) & V, m$\Omega$ & \texttt{v0\_diode\_v}, \texttt{r\_diode\_mohm} \\
+    $E_{on}$, $E_{off}$, $E_{rec}$ & switching energies per pulse (semiconductor) & J & \texttt{e\_on\_j}, \texttt{e\_off\_j}, \texttt{e\_rec\_j} \\
+    $U_{sw\_ref}$, $I_{sw\_ref}$ & voltage and current of the switching energies (semiconductor) & kV, kA & \texttt{u\_sw\_ref\_kv}, \texttt{i\_sw\_ref\_ka} \\
+    $R_{th\_jc}$ & thermal resistance junction to case, IGBT and diode (semiconductor) & K/kW & \texttt{r\_th\_jc\_igbt\_k\_per\_kw}, \texttt{r\_th\_jc\_diode\_k\_per\_kw} \\
+    $R_{th\_cs}$ & thermal resistance case to heat sink (semiconductor) & K/kW & \texttt{r\_th\_cs\_k\_per\_kw} \\
+    $r_i$, $\tau_i$ & Foster model junction to case (semiconductor) & --, s & \texttt{zth\_r\_pu}, \texttt{zth\_tau\_s} \\
+    $T_{jop}$ & highest operating junction temperature (semiconductor) & $^{\circ}$C & \texttt{t\_jop\_max\_c} \\
+    $n_{par}$ & modules in parallel at a switch position (converter) & -- & \texttt{n\_parallel} \\
+    $f_{sw}$ & average switching frequency of a submodule (converter) & Hz & \texttt{f\_sw\_hz} \\
+    $R_{th\_hw\_ref}$ & thermal resistance heat sink to water per module at $Q_{ref}$ (converter) & K/kW & \texttt{r\_th\_hw\_k\_per\_kw} \\
+    $Q_{ref}$ & reference water flow per cold plate (converter) & l/min & \texttt{q\_ref\_l\_per\_min} \\
+    -- & order of the switch positions along the water path (converter) & -- & \texttt{cooling\_order} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the semiconductor and cooling calculation}
+  \label{tab:sc-par}
+\end{table}
+
+\FloatBarrier
 
 \subsubsection{Semiconductor Data}
 \label{sec:semiconductor}
@@ -24,9 +85,10 @@ temperatures of the dies in the periodic steady state of one period, without tim
 The example module is the Mitsubishi Electric CM1000HG-130XA, 6.5\,kV, 1000\,A, with the data at
 $T_j = 125\,^{\circ}$C~[3], Table~\ref{tab:semiconductor-data}. The on-state voltage of IGBT and diode is modelled
 per module as
-\begin{equation}
-  v_{CE} = v_{0\_igbt} + r_{igbt} \cdot i_C , \qquad v_{EC} = v_{0\_diode} + r_{diode} \cdot i_E ,
-\end{equation}
+\begin{align}
+  v_{CE} &= v_{0\_igbt} + r_{igbt} \cdot i_C , \\
+  v_{EC} &= v_{0\_diode} + r_{diode} \cdot i_E ,
+\end{align}
 fitted through two points of the datasheet at $T_j = 125\,^{\circ}$C:
 \begin{itemize}
   \item the typical values at 1000\,A, $V_{CE\_sat} = 3.25$\,V and $V_{EC} = 2.80$\,V;
@@ -115,20 +177,20 @@ With the ratings given, the converter warns when
 The junction temperatures need the losses of each of the four dies T1, D1, T2, D2 of a submodule separately. The
 losses of Section~\ref{sec:converter-losses} are assigned to the dies of the average submodule of an arm, which is
 inserted for the share $n_{ins}(t) / N$ of the time. With the current of one module $i_m = |i_{arm}| / n_{par}$,
-\begin{equation}
-  p_{cond\_igbt} = v_{0\_igbt} \cdot i_m + r_{igbt} \cdot i_m^2 , \qquad
-  p_{cond\_diode} = v_{0\_diode} \cdot i_m + r_{diode} \cdot i_m^2 ,
-\end{equation}
+\begin{align}
+  p_{cond\_igbt} &= v_{0\_igbt} \cdot i_m + r_{igbt} \cdot i_m^2 , \\
+  p_{cond\_diode} &= v_{0\_diode} \cdot i_m + r_{diode} \cdot i_m^2 ,
+\end{align}
 and the switching powers of one module
-\begin{equation}
-  p_{sw\_igbt} = f_{sw} \cdot (E_{on} + E_{off}) \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} , \qquad
-  p_{sw\_diode} = f_{sw} \cdot E_{rec} \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} ,
-\end{equation}
+\begin{align}
+  p_{sw\_igbt} &= f_{sw} \cdot (E_{on} + E_{off}) \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} , \\
+  p_{sw\_diode} &= f_{sw} \cdot E_{rec} \cdot \frac{u_{sm}}{U_{sw\_ref}} \cdot \frac{i_m}{I_{sw\_ref}} ,
+\end{align}
 the dies of one module carry, for each sample of the period,
 \begin{center}
   \begin{tabular}{@{}l l l@{}}
     \toprule
-    & \textbf{Charging current ($-i_{arm} > 0$)} & \textbf{Discharging current} \\
+    & \textbf{Charging current ($i_{arm} > 0$)} & \textbf{Discharging current} \\
     \midrule
     T1 & 0 & $\frac{n_{ins}}{N} \cdot p_{cond\_igbt} + p_{sw\_igbt}$ \\
     D1 & $\frac{n_{ins}}{N} \cdot p_{cond\_diode} + p_{sw\_diode}$ & 0 \\
@@ -159,9 +221,9 @@ at the reference flow $Q_{ref}$, with the flow dependence of the heat transfer c
 The example uses $R_{th\_hw\_ref} = 6$\,K/kW at $Q_{ref} = 10$\,l/min, a value to be replaced by the data of the
 cold plate. For module $j$ along the path with the mean losses $P_j$ (IGBT and diode),
 \begin{align}
-  \Delta T_{w\_j} &= \frac{P_j}{\rho \cdot c_p \cdot Q_w / n_{par}} , &
+  \Delta T_{w\_j} &= \frac{P_j}{\rho \cdot c_p \cdot Q_w / n_{par}} , \\
   T_{w\_j} &= T_{w\_in} + \sum_{i<j} \Delta T_{w\_i} + \frac{\Delta T_{w\_j}}{2} , \\
-  T_{hs\_j} &= T_{w\_j} + P_j \cdot R_{th\_hw}(Q_w) , &
+  T_{hs\_j} &= T_{w\_j} + P_j \cdot R_{th\_hw}(Q_w) , \\
   T_{case\_j} &= T_{hs\_j} + P_j \cdot R_{th\_cs} ,
 \end{align}
 with $\rho \cdot c_p = 4.13$\,kJ/(l$\cdot$K) for water at about 50\,$^{\circ}$C ($988\,\mathrm{kg/m^3} \cdot
@@ -178,10 +240,10 @@ Section~\ref{sec:semiconductor}, driven by the die losses $p(t)$ of Section~\ref
 periodic, so the temperatures are as well, and the network is linear. Each Foster element $R_i = r_i \cdot R_{th\_jc}$,
 $\tau_i$ is solved exactly for losses that are constant within each of the $M$ samples of length
 $\Delta t = 1 / (f \cdot M)$:
-\begin{equation}
-  \vartheta_i(n+1) = a_i \cdot \vartheta_i(n) + (1 - a_i) \cdot R_i \cdot p(n) , \qquad
-  a_i = \mathrm{e}^{-\Delta t / \tau_i} .
-\end{equation}
+\begin{align}
+  \vartheta_i(n+1) &= a_i \cdot \vartheta_i(n) + (1 - a_i) \cdot R_i \cdot p(n) , \\
+  a_i &= \mathrm{e}^{-\Delta t / \tau_i} .
+\end{align}
 The periodic steady state requires $\vartheta_i(M) = \vartheta_i(0)$, which gives the start value directly:
 \begin{equation}
   \vartheta_i(0) = \frac{\sum_{n=0}^{M-1} a_i^{M-1-n} \cdot (1 - a_i) \cdot R_i \cdot p(n)}{1 - a_i^M} .

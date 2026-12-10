@@ -1,0 +1,19 @@
+% Operating range of a station in the PQ plane at the PCC, after the whiteboard sketch of 2026-11-20
+% (elements/operating-range.tex). Sign convention of Section conventions: P, Q > 0 towards the AC grid.
+% Hand-made TikZ in the report colours.
+\begin{tikzpicture}[x=1cm, y=1cm, line width=0.8pt,
+    every node/.style={font=\small},
+    axis/.style={atFg, -{Triangle[length=2.6mm,width=2.2mm]}, line width=0.8pt},
+    quad/.style={align=center, font=\small},
+    note/.style={font=\scriptsize, atFgMuted, align=center}]
+  \draw[axis] (-5.2,0) -- (5.4,0) node[right] {$P$};
+  \draw[axis] (0,-3.2) -- (0,3.4) node[above] {$Q$};
+  \node[quad] at (-2.5,1.5) {\textbf{Rectifier}\\$Q$ injection};
+  \node[quad] at (2.5,1.5)  {\textbf{Inverter}\\$Q$ injection};
+  \node[quad] at (-2.5,-1.5) {\textbf{Rectifier}\\$Q$ absorption};
+  \node[quad] at (2.5,-1.5)  {\textbf{Inverter}\\$Q$ absorption};
+  \node[note, anchor=north] at (-2.6,-0.05) {$P < 0$: from the AC grid};
+  \node[note, anchor=north] at (2.6,-0.05)  {$P > 0$: to the AC grid};
+  \node[note, anchor=west]  at (0.08,2.75) {$Q > 0$: to the AC grid};
+  \node[note, anchor=west]  at (0.08,-2.75) {$Q < 0$: from the AC grid};
+\end{tikzpicture}

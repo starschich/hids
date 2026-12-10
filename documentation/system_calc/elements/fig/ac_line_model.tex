@@ -1,37 +1,43 @@
 % Model of the AC line: nominal pi section as a two-port from the PCC (input, port 1) to the transformer terminals
-% (output, port 2), station/ac-side.tex. Currents in the direction of the calculation, from the AC network towards
-% the DC side. Hand-made TikZ in the style of the two-port figures of documentation/design.
-\begin{tikzpicture}[x=0.62cm, y=0.62cm, line width=0.8pt,
+% (output, port 2), station/ac-side.tex. Physical elements drawn with circuitikz (european symbols): series R and L,
+% at each end half the line capacitance C/2 in parallel with the shunt reactor L_r. Dashed boxes group them into
+% Z, Y_pcc and Y_st of the formulas. Currents positive towards the AC grid (sign convention of the report).
+\begin{circuitikz}[x=0.55cm, y=0.55cm, line width=0.8pt, color=atFg,
     every node/.style={inner sep=1.5pt, font=\small},
-    rail/.style={atFg, line width=0.8pt},
-    box/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=1.6cm, minimum height=0.5cm},
-    vbox/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=0.55cm, minimum height=1.05cm},
-    term/.style={circle, draw=atFg, fill=atBg, line width=0.8pt, minimum size=4.2pt, inner sep=0pt},
-    dot/.style={circle, fill=atFg, minimum size=3.2pt, inner sep=0pt},
     flow/.style={atFg, -{Triangle[length=2.4mm,width=2.0mm]}, line width=0.8pt},
-    plab/.style={font=\scriptsize, atFgMuted}]
-  \draw[rail] (0,3.4) -- (13,3.4);
-  \draw[rail] (0,0) -- (13,0);
-  \node[box] at (6.5,3.4) {$\underline{Z}$};
-  \draw[rail] (2.4,3.4) -- (2.4,0);
-  \node[vbox] at (2.4,1.7) {$\underline{Y}_{pcc}$};
-  \draw[rail] (10.6,3.4) -- (10.6,0);
-  \node[vbox] at (10.6,1.7) {$\underline{Y}_{st}$};
-  \node[dot] at (2.4,3.4) {};  \node[dot] at (2.4,0) {};
-  \node[dot] at (10.6,3.4) {}; \node[dot] at (10.6,0) {};
-  \node[term] at (0,3.4) {};  \node[term] at (0,0) {};
-  \node[term] at (13,3.4) {}; \node[term] at (13,0) {};
-  % currents in the direction of the calculation
-  \draw[flow] (-1.8,3.4) -- (-0.8,3.4);   \node[above] at (-1.3,3.5) {$\underline{I}_{pcc}$};
-  \draw[flow] (13.8,3.4) -- (14.8,3.4);   \node[above] at (14.3,3.5) {$\underline{I}_{st}$};
-  \draw[flow] (4.9,4.05) -- (5.9,4.05);   \node[above] at (5.4,4.1) {$\underline{I}_{ser}$};
-  % voltages
-  \draw[flow] (0,3.0) -- (0,0.4);   \node[left=2pt] at (0,1.7) {$\underline{U}_{pcc}$};
-  \draw[flow] (13,3.0) -- (13,0.4); \node[right=2pt] at (13,1.7) {$\underline{U}_{st}$};
+    group/.style={draw=atFgMuted, dashed, line width=0.6pt, rounded corners=2pt},
+    glab/.style={font=\small, text=atFgMuted},
+    plab/.style={font=\scriptsize, text=atFgMuted}]
+  \ctikzset{bipoles/length=1.1cm}
+  % rails; series branch: resistance and inductance of the conductors over the whole line
+  \draw (0,5) to[short, o-*] (3.4,5) -- (7.6,5) to[R, l=$R$] (11.2,5) to[L, l=$L$] (14.8,5)
+        -- (19,5) to[short, *-o] (22.4,5);
+  \draw (0,0) to[short, o-*] (3.4,0) -- (19,0) to[short, *-o] (22.4,0);
+  % shunt branch at the PCC end: half the line capacitance in parallel with the shunt reactor
+  \draw (3.4,5) -- (3.4,4.2) (2.2,4.2) -- (4.6,4.2);
+  \draw (2.2,4.2) to[C, l_=$C/2$] (2.2,0.8);
+  \draw (4.6,4.2) to[L, l=$L_{r\_pcc}$] (4.6,0.8);
+  \draw (2.2,0.8) -- (4.6,0.8) (3.4,0.8) -- (3.4,0);
+  % shunt branch at the station end (mirrored)
+  \draw (19,5) -- (19,4.2) (17.8,4.2) -- (20.2,4.2);
+  \draw (17.8,4.2) to[L, l_=$L_{r\_st}$] (17.8,0.8);
+  \draw (20.2,4.2) to[C, l=$C/2$] (20.2,0.8);
+  \draw (17.8,0.8) -- (20.2,0.8) (19,0.8) -- (19,0);
+  % groups of the formulas
+  \draw[group] (0.25,0.45) rectangle (6.9,4.55);   \node[glab, anchor=north] at (3.6,-0.15)  {$\underline{Y}_{pcc}$};
+  \draw[group] (7.3,3.95) rectangle (15.1,6.75);  \node[glab, anchor=north] at (11.2,3.9)    {$\underline{Z}$};
+  \draw[group] (15.5,0.45) rectangle (22.15,4.55); \node[glab, anchor=north] at (18.8,-0.15) {$\underline{Y}_{st}$};
+  % currents positive towards the AC grid
+  \draw[flow] (-0.7,5) -- (-2.2,5);     \node[above] at (-1.45,5.1) {$\underline{I}_{pcc}$};
+  \draw[flow] (24.6,5) -- (23.1,5);     \node[above] at (23.85,5.1) {$\underline{I}_{st}$};
+  \draw[flow] (6.4,5.5) -- (4.9,5.5);   \node[above] at (5.65,5.55) {$\underline{I}_{ser}$};
+  % voltages, phase to ground
+  \draw[flow] (0,4.5) -- (0,0.5);       \node[left=2pt]  at (0,2.5)    {$\underline{U}_{pcc}$};
+  \draw[flow] (22.4,4.5) -- (22.4,0.5); \node[right=2pt] at (22.4,2.5) {$\underline{U}_{st}$};
   % labels
-  \node[plab, align=center] at (0,-1.1) {port 1, input: PCC};
-  \node[plab, align=center] at (13,-1.1) {port 2, output: transformer terminals};
-  \node[plab, anchor=north] at (6.5,-1.6)
-    {$\underline{Z} = R + \mathrm{j} \cdot X$ \qquad
-     $\underline{Y}_{x} = \mathrm{j} \cdot B/2 - \mathrm{j} \cdot Q_{r\_x}/U_n^2$};
-\end{tikzpicture}
+  \node[plab] at (0,-1.5)    {port 1, input: PCC};
+  \node[plab] at (22.4,-1.5) {port 2, output: transformer terminals};
+  \node[plab, anchor=north] at (11.2,-2.1)
+    {$\underline{Z} = R + \mathrm{j} \cdot \omega \cdot L$ \qquad
+     $\underline{Y}_{x} = \mathrm{j} \cdot \omega \cdot C/2 - \mathrm{j} / (\omega \cdot L_{r\_x})$};
+\end{circuitikz}

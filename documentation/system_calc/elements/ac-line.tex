@@ -1,63 +1,158 @@
 \subsection{AC Line}
 \label{sec:station-ac-line}
 
-The AC line between the PCC and the transformer is a nominal $\pi$ section, Figure~\ref{fig:ac-line-model}: the
-series impedance $\underline{Z}$ of the whole line and a shunt admittance at each end, which holds half the line
-capacitance and the shunt reactor of that end. The line parameters are
-\begin{equation}
-  \underline{Z} = \left( \frac{R'}{n_b} + \mathrm{j} \cdot X' \cdot \frac{f}{f_r} \right) \cdot \frac{l}{n_k \cdot n_c} ,
-  \qquad
-  B = \omega \cdot C' \cdot l \cdot n_k \cdot n_c ,
-  \qquad
-  \underline{Y}_{x} = \mathrm{j} \cdot \frac{B}{2} - \mathrm{j} \cdot \frac{Q_{r\_x}}{U_n^2} ,
-\end{equation}
-with
-\begin{itemize}
-  \item $n_c$ the circuits in parallel;
-  \item $n_b$ the sub-conductors per phase of an OHL ($n_b = 1$ for a cable line);
-  \item $n_k$ the cables per phase of a cable line ($n_k = 1$ for an OHL);
-  \item $Q_{r\_x}$ the rated power of the shunt reactor at the end $x$, PCC or station, at the nominal voltage $U_n$.
-\end{itemize}
-
-The line is calculated as a two-port~[2] in the direction of the calculation, from the AC network towards the DC
-side. The input (port 1) is the PCC, the output (port 2) the station end of the line at the transformer terminals.
-The port quantities are per phase, $\underline{U} = \underline{U}_{LL} / \sqrt{3}$, and the currents flow in the
-direction of the calculation: $\underline{I}_{pcc}$ enters the line at the PCC, $\underline{I}_{st}$ leaves it
-towards the transformer. In the sign convention of Section~\ref{sec:conventions} the power towards the grid is then
-$\underline{S} = -3 \cdot \underline{U} \cdot \underline{I}^{*}$ at both ports. The PCC values give the values at the
-transformer terminals:
-\begin{equation}
-  \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{st} \end{bmatrix}
-  = \underline{M}_{line} \cdot \begin{bmatrix} \underline{U}_{pcc} \\ \underline{I}_{pcc} \end{bmatrix} ,
-  \qquad
-  \underline{M}_{line} =
-  \begin{bmatrix} 1 + \underline{Z} \cdot \underline{Y}_{pcc} & -\underline{Z} \\
-                  -\left( \underline{Y}_{pcc} + \underline{Y}_{st} + \underline{Y}_{st} \cdot \underline{Z} \cdot
-                  \underline{Y}_{pcc} \right) & 1 + \underline{Z} \cdot \underline{Y}_{st} \end{bmatrix} ,
-  \label{eq:st-line}
-\end{equation}
-with the PCC voltage as phase reference and the PCC current from the given power,
-\begin{equation}
-  \underline{U}_{pcc} = \frac{U_{pcc}}{\sqrt{3}} , \qquad
-  \underline{I}_{pcc} = -\left( \frac{\underline{S}_{pcc}}{3 \cdot \underline{U}_{pcc}} \right)^{*} , \qquad
-  \underline{S}_{st} = -3 \cdot \underline{U}_{st} \cdot \underline{I}_{st}^{*} .
-\end{equation}
-$\underline{M}_{line}$ is the product of the three elements in the order the calculation meets them: the shunt
-admittance at the PCC, the series impedance and the shunt admittance at the station end. Without shunt reactors,
-$\underline{Y}_{pcc} = \underline{Y}_{st} = \mathrm{j} \cdot B/2$ and both diagonal entries are
-$1 + \mathrm{j} \cdot \underline{Z} \cdot B / 2$.
+The AC line connects the PCC with the line terminals of the converter transformer. It is an overhead line (OHL) or a
+cable line, with $n_c$ identical circuits in parallel. It is modelled as a nominal $\pi$ section,
+Figure~\ref{fig:ac-line-model}: the positive-sequence equivalent circuit of one phase, with all circuits combined.
 
 \begin{figure}[!ht]
   \centering
   \input{elements/fig/ac_line_model}
-  \caption{Model of the AC line: nominal $\pi$ section as a two-port from the PCC (input) to the transformer terminals
-           (output); currents in the direction of the calculation, from the AC network towards the DC side}
+  \caption{Model of the AC line as nominal $\pi$ section with optional compensation reactors}
   \label{fig:ac-line-model}
 \end{figure}
 
-The losses are $P_{loss\_line} = P_{st} - P_{pcc}$. The current in the series branch is
-$\underline{I}_{pcc} - \underline{Y}_{pcc} \cdot \underline{U}_{pcc}$; the loading is the highest of the series, PCC
-and station-end currents in per cent of the rated current of all circuits. The method \texttt{series} omits the
-capacitance, $B = 0$; the shunt reactors stay. \texttt{hvdc\_lf}~[1] evaluates the three elements one after the
-other, with the same results as~\eqref{eq:st-line}.
+The shunt branches are purely reactive: the conductance to ground (leakage, corona and dielectric losses) is
+neglected. Lumping the distributed line parameters is accurate for lines that are short compared with the wavelength
+at the operating frequency; the long-line (hyperbolic) correction is not applied.
+
+Table~\ref{tab:acline-in} lists the inputs, Table~\ref{tab:acline-out} the outputs and Table~\ref{tab:acline-par} the component parameters of the AC line. The per-km data belong to the circuit type, the others to the line of the station.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{pcc}$ & phase voltage at the PCC (AC network) & kV & \texttt{u\_pcc\_kv} \\
+    $\underline{I}_{pcc}$ & current at the PCC, from $P_{pcc}$ and $Q_{pcc}$ (AC network) & kA & \texttt{p\_mw}, \texttt{q\_mvar} \\
+    $f$ & operating frequency & Hz & \texttt{f\_hz} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the AC line calculation}
+  \label{tab:acline-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{st}$ & voltage at the station end, transformer line terminals; magnitude and angle & kV & \texttt{u\_station\_kv}, \texttt{delta\_deg} \\
+    $\underline{I}_{st}$ & current at the station end, all circuits & kA & \texttt{i\_station\_ka} \\
+    $P_{st}$, $Q_{st}$ & active and reactive power at the station end, towards the AC grid & MW, Mvar & \texttt{p\_station\_mw}, \texttt{q\_station\_mvar} \\
+    $P_{loss\_line}$ & active losses, $P_{st} - P_{pcc}$ & MW & \texttt{p\_loss\_mw} \\
+    $Q_{loss\_line}$ & reactive losses, $Q_{st} - Q_{pcc}$ & Mvar & \texttt{q\_loss\_mvar} \\
+    $Q_{ch}$ & charging power of the line capacitance, both ends & Mvar & \texttt{q\_charging\_mvar} \\
+    $Q_{r}$ & reactive power of the shunt reactors, both ends & Mvar & \texttt{q\_reactors\_mvar} \\
+    $R$, $X$ & series resistance and reactance of the whole line & $\Omega$ & \texttt{r\_ohm}, \texttt{x\_ohm} \\
+    -- & loading, highest current over the rated current & \% & \texttt{loading\_pct} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the AC line calculation}
+  \label{tab:acline-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $R'$ & resistance per km of one conductor: one sub-conductor of an OHL, one core of a cable & $\Omega$/km & \texttt{r\_ohm\_per\_km} \\
+    $X'$ & series reactance per km and phase at $f_r$; for an OHL that of the bundle & $\Omega$/km & \texttt{x\_ohm\_per\_km} \\
+    $C'$ & capacitance per km and phase to ground; for an OHL that of the bundle, for a cable between core and screen & nF/km & \texttt{c\_nf\_per\_km} \\
+    $f_r$ & frequency at which $X'$ is given & Hz & \texttt{f\_r\_hz} \\
+    $I_r$ & rated current of one conductor & kA & \texttt{i\_r\_ka} \\
+    $U_n$ & nominal voltage, line to line; reference of the reactor ratings & kV & \texttt{u\_n\_kv} \\
+    $n_b$ & sub-conductors per phase of an OHL ($n_b = 1$ for a cable line) & -- & \texttt{n\_sub} \\
+    $l$ & length of the line & km & \texttt{length\_km} \\
+    $n_c$ & circuits in parallel & -- & \texttt{n\_circuits} \\
+    $n_k$ & cables per phase of a cable line ($n_k = 1$ for an OHL) & -- & \texttt{cables\_per\_phase} \\
+    $Q_{r\_pcc}$, $Q_{r\_st}$ & rating of the shunt reactor at the PCC end and at the station end, at $U_n$ & Mvar & \texttt{q\_reactor\_pcc\_mvar}, \texttt{q\_reactor\_station\_mvar} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the AC line calculation}
+  \label{tab:acline-par}
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Line parameters}
+\label{sec:ac-line-parameters}
+
+The line is described by the per-km data of its circuit type and by its configuration,
+Table~\ref{tab:acline-par}.
+The elements of Figure~\ref{fig:ac-line-model} are those of the whole line, with all circuits, sub-conductors and
+cables in parallel. The sub-conductors of a bundle divide the resistance; the cables per phase and the circuits divide
+the series impedance and multiply the capacitance:
+\begin{align}
+  R &= \frac{R'}{n_b} \cdot \frac{l}{n_k \cdot n_c} , \\
+  X &= X' \cdot \frac{f}{f_r} \cdot \frac{l}{n_k \cdot n_c} , \\
+  C &= C' \cdot l \cdot n_k \cdot n_c .
+\end{align}
+The reactance is that of the series inductance $L$ of Figure~\ref{fig:ac-line-model}, so it scales with the
+frequency:
+\begin{equation}
+  L = \frac{X}{\omega} ,
+\end{equation}
+with $\omega = 2 \cdot \pi \cdot f$.
+
+The line capacitance generates reactive power, the charging power, at each end $x$ of the $\pi$ section.
+
+The two-port calculation of Section~\ref{sec:ac-line-two-port} needs the series impedance and the shunt admittances
+at both ends of Figure~\ref{fig:ac-line-model}. Without compensation reactors, they are
+\begin{align}
+  \underline{Z} &= R + \mathrm{j} \cdot X , \\
+  \underline{Y}_{pcc} &= \underline{Y}_{st} = \mathrm{j} \cdot \omega \cdot \frac{C}{2} \\
+\end{align}
+With compensation reactors installed, $\underline{Y}_{pcc}$ and $\underline{Y}_{st}$ are given in
+Section~\ref{sec:ac-line-shunt-comp}.
+
+\subsubsection{Shunt compensation}
+\label{sec:ac-line-shunt-comp}
+
+The charging power can be compensated by shunt reactors, either at the PCC end or/and at the station end. 
+The input of the calculation is the rating of the installed reactor: its reactive power $Q_{r\_x}$ in Mvar
+at the nominal voltage $U_n$. The inductance $L_{r\_x}$ of Figure~\ref{fig:ac-line-model} is not an input; it follows from the rating.
+
+The reactor is a fixed inductance, not switched or controlled during the calculation, so the reactive power it
+absorbs scales with the square of its voltage. Its inductance follows from the rating:
+\begin{equation}
+   L_{r\_x} = \frac{U_n^{2}}{Q_{r\_x} \cdot \omega}
+\end{equation}
+
+The resulting admitance of the circuit utilizing the compensation reactor is defined by:
+\begin{equation}
+  \underline{Y}_{x} = \mathrm{j} \cdot \omega \cdot \frac{C}{2} - \mathrm{j} \cdot \frac{1}{\omega \cdot L_{r\_x}} .
+\end{equation}
+
+
+\subsubsection{Two-port calculation}
+\label{sec:ac-line-two-port}
+
+The line is calculated as a two-port~[2] in the direction of the calculation, from the AC network towards the DC
+side. The input (port 1) is the PCC, the output (port 2) the station end of the line at the transformer terminals.
+The port quantities are per phase, $\underline{U} = \underline{U}_{LL} / \sqrt{3}$, and the currents are positive
+towards the AC grid, as in Section~\ref{sec:conventions}: $\underline{I}_{pcc}$ leaves the line at the PCC towards the
+network and is the PCC current of Section~\ref{sec:el-ac-network}, $\underline{I}_{st}$ enters the line from the
+transformer. The power towards the grid is then $\underline{S} = 3 \cdot \underline{U} \cdot \underline{I}^{*}$ at
+both ports. The PCC values give the values at the transformer terminals:
+\begin{align}
+  \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{st} \end{bmatrix} &= \underline{M}_{line} \cdot \begin{bmatrix} \underline{U}_{pcc} \\ \underline{I}_{pcc} \end{bmatrix} , \\
+  \underline{M}_{line} &=
+  \begin{bmatrix} 1 + \underline{Z} \cdot \underline{Y}_{pcc} & \underline{Z} \\
+                  \underline{Y}_{pcc} + \underline{Y}_{st} + \underline{Y}_{st} \cdot \underline{Z} \cdot
+                  \underline{Y}_{pcc} & 1 + \underline{Z} \cdot \underline{Y}_{st} \end{bmatrix} , \label{eq:st-line}
+\end{align}
+
+
+
 \FloatBarrier

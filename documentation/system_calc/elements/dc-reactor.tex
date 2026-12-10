@@ -4,15 +4,72 @@
 The DC voltage $U_{dpe}$ is given at the station DC terminal, the interface to the DC line. The DC reactor of each
 pole lies between the converter terminal and the station DC terminal. With $R_{dcr}$ the resistance of one DC reactor
 and $I_d$ the DC current of a pole,
-\begin{equation}
-  U_{dpe\_conv} = U_{dpe} + R_{dcr} \cdot I_d \quad \text{(rectifier)} , \qquad
-  U_{dpe\_conv} = U_{dpe} - R_{dcr} \cdot I_d \quad \text{(inverter)} ,
-\end{equation}
+\begin{align}
+  U_{dpe\_conv} &= U_{dpe} + R_{dcr} \cdot I_d \quad \text{(rectifier)} , \\
+  U_{dpe\_conv} &= U_{dpe} - R_{dcr} \cdot I_d \quad \text{(inverter)} ,
+\end{align}
 since the DC current flows out of the rectifier and into the inverter. The converter sees the voltage
-$U_{dc} = k \cdot U_{dpe\_conv}$ across its terminals. The power at the station DC terminal, all poles, is
+$U_{dpp} = k \cdot U_{dpe\_conv}$ across its terminals. The power at the station DC terminal, all poles, is
 \begin{equation}
   P_{dc\_terminal} = n_{conv} \cdot P_{dc\_cv} + 2 \cdot R_{dcr} \cdot I_d^2 ,
 \end{equation}
 with $P_{dc\_cv}$ the DC power of one converter in the sign convention of Section~\ref{sec:conventions}. In steady
 state the inductance of the DC reactor has no effect. Without a DC reactor, $U_{dpe\_conv} = U_{dpe}$.
+
+Table~\ref{tab:dcr-in} lists the inputs, Table~\ref{tab:dcr-out} the outputs and Table~\ref{tab:dcr-par} the component parameters of the DC reactor. $k$ and $n_{conv}$ are data of the station topology, not of the DC reactor.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $U_{dpe}$ & DC voltage pole to earth at the station DC terminal (operating point or link) & kV & -- \\
+    $I_d$ & DC current of a pole (converter) & kA & \texttt{i\_ka} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the DC reactor calculation}
+  \label{tab:dcr-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $U_{dpe\_conv}$ & DC voltage pole to earth at the converter terminal & kV & -- \\
+    $U_{dpp}$ & DC voltage across the converter, $k \cdot U_{dpe\_conv}$ & kV & -- \\
+    $R_{dcr} \cdot I_d$ & voltage drop across one DC reactor & kV & \texttt{u\_drop\_kv} \\
+    $R_{dcr} \cdot I_d^2$ & losses of one DC reactor & MW & \texttt{p\_loss\_mw} \\
+    $P_{dc\_terminal}$ & power at the station DC terminal, all poles & MW & -- \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the DC reactor calculation}
+  \label{tab:dcr-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $R_{dcr}$ & resistance of one DC reactor & $\Omega$ & \texttt{r\_ohm} \\
+    $L_{dcr}$ & inductance of one DC reactor; no effect in steady state & mH & \texttt{l\_mh} \\
+    $k$ & DC voltage across one converter in multiples of $U_{dpe}$ (station topology) & -- & -- \\
+    $n_{conv}$ & converters of the station (station topology) & -- & -- \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the DC reactor calculation}
+  \label{tab:dcr-par}
+\end{table}
+
+\FloatBarrier
 \FloatBarrier

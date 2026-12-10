@@ -1,69 +1,142 @@
 \subsection{Converter Transformer}
 \label{sec:station-transformer}
 
-The transformer model (method \texttt{simplified}) consists of three elements, Figure~\ref{fig:transformer-model}:
-\begin{itemize}
-  \item the no-load admittance $\underline{Y}_0$ on the line side;
-  \item an ideal ratio with the tap changer;
-  \item the short-circuit impedance $\underline{Z}_T$ on the valve side.
-\end{itemize}
-Referred to the valve side,
-\begin{equation}
-  Z_{base} = \frac{U_{r\_valve}^2}{S_r} , \quad
-  Z_k = \frac{u_k}{100} \cdot Z_{base} , \quad
-  R_T = \frac{P_{cu}}{S_r} \cdot Z_{base} , \quad
-  \underline{Z}_T = R_T + \mathrm{j} \cdot \sqrt{Z_k^2 - R_T^2} \cdot \frac{f}{f_r} .
-\end{equation}
-The no-load power $P_{fe} + \mathrm{j} \cdot \tfrac{i_0}{100} \cdot S_r$ at the rated line voltage gives the shunt
-admittance on the line side,
-\begin{equation}
-  \underline{Y}_0 = \frac{P_{fe} - \mathrm{j} \cdot \tfrac{i_0}{100} \cdot S_r}{U_{r\_line}^2} ,
-\end{equation}
-so the no-load power scales with the square of the line voltage. The ratio $n = U_{line} / U_{valve}$ with the tap
-position $t$ and the step $\Delta_t$ in per cent is
-\begin{equation}
-  n = \frac{U_{r\_line} \cdot (1 + t \cdot \Delta_t / 100)}{U_{r\_valve}} \quad \text{(tap on the line side)} ,
-  \qquad
-  n = \frac{U_{r\_line}}{U_{r\_valve} \cdot (1 + t \cdot \Delta_t / 100)} \quad \text{(valve side)} .
-\end{equation}
-
-The transformer is a two-port from the line side (input) to the valve terminals (output), with the currents in the
-direction of the calculation as for the AC line:
-\begin{equation}
-  \begin{bmatrix} \underline{U}_{valve} \\ \underline{I}_{valve} \end{bmatrix}
-  = \underline{M}_{tr} \cdot \begin{bmatrix} \underline{U}_{line} \\ \underline{I}_{1} \end{bmatrix} ,
-  \qquad
-  \underline{M}_{tr} =
-  \begin{bmatrix} 1/n + n \cdot \underline{Z}_T \cdot \underline{Y}_0 & -n \cdot \underline{Z}_T \\
-                  -n \cdot \underline{Y}_0 & n \end{bmatrix} ,
-  \qquad
-  \underline{S}_{valve} = -3 \cdot \underline{U}_{valve} \cdot \underline{I}_{valve}^{*} .
-  \label{eq:st-transformer}
-\end{equation}
+Each converter has its own transformer, with the network winding on the line side and the converter winding on the
+valve side. For the load flow, the transformer (method \texttt{simplified}) is represented by a T-model referred to
+the line side, followed by an ideal ratio to the valve side~[5], Figure~\ref{fig:transformer-model}.
 
 \begin{figure}[!ht]
   \centering
   \input{elements/fig/transformer_model}
-  \caption{Model of the converter transformer as a two-port from the line side (input) to the valve terminals
-           (output), with the auxiliary power taken ahead of it; currents in the direction of the calculation}
+  \caption{Model of the converter transformer}
   \label{fig:transformer-model}
 \end{figure}
 
-The auxiliary power of the station $P_{aux}$ (cooling, control, building services) is part of the operating point and
-a constant load at the line side, $1/n_{conv}$ of it per transformer. A constant power is not a linear element and is
-not part of $\underline{M}_{tr}$; it is taken from the current that arrives at the line side before the transformer:
+The network and the converter winding of a transformer for VSC HVDC have similar ratings, so the series impedance is split
+into two equal halves $\underline{Z}_t$, one on each side of the shunt branch. The main inductance is very high and is
+neglected; the shunt branch $\underline{Z}_m$ is the iron-loss resistance $R_{Fe}$ only.
+
+Table~\ref{tab:tr-in} lists the inputs, Table~\ref{tab:tr-out} the outputs and Table~\ref{tab:tr-par} the component parameters of the converter transformer. The parameters are the nameplate data of the transformer.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{line}$ & voltage at the line side: station end of the AC line, or the PCC without AC line & kV & \texttt{u\_line\_kv}, \texttt{delta\_line\_deg} \\
+    $\underline{S}_{line}$ & power of one converter at the line side, towards the AC grid & MW, Mvar & \texttt{p\_line\_mw}, \texttt{q\_line\_mvar} \\
+    $P_{aux}$ & auxiliary power supplied by the transformer (operating point) & kW & \texttt{p\_aux\_kw} \\
+    $t$ & tap position (operating point) & -- & \texttt{tap} \\
+    $f$ & operating frequency & Hz & \texttt{f\_hz} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the converter transformer calculation}
+  \label{tab:tr-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{v}$ & voltage at the valve terminals; magnitude and angle & kV & \texttt{u\_valve\_kv}, \texttt{delta\_valve\_deg} \\
+    $\underline{I}_{v}$ & current at the valve terminals, towards the AC grid; magnitude and angle; input of the
+      converter & kA & \texttt{i\_valve\_ka}, \texttt{delta\_i\_valve\_deg} \\
+    $P_{valve}$, $Q_{valve}$ & active and reactive power at the valve terminals, towards the AC grid & MW, Mvar & \texttt{p\_valve\_mw}, \texttt{q\_valve\_mvar} \\
+    $P_{loss\_tr}$ & active losses, $P_{valve} - P_{line} - P_{aux}$ & MW & \texttt{p\_loss\_mw} \\
+    $Q_{loss\_tr}$ & reactive losses, $Q_{valve} - Q_{line}$ & Mvar & \texttt{q\_loss\_mvar} \\
+    $1 / a_{tr}$ & ratio $U_{line} / U_{v}$ with the tap position & -- & \texttt{ratio} \\
+    -- & loading, $\left| \underline{S}_{line} + P_{aux} \right| / S_r$ & \% & \texttt{loading\_pct} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the converter transformer calculation}
+  \label{tab:tr-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $S_r$ & rated power & MV$\cdot$A & \texttt{s\_r\_mva} \\
+    $U_{r\_line}$ & rated voltage of the network winding, line to line & kV & \texttt{u\_r\_line\_kv} \\
+    $U_{r\_valve}$ & rated voltage of the converter winding, line to line & kV & \texttt{u\_r\_valve\_kv} \\
+    $u_k$ & positive-sequence leakage reactance & \% & \texttt{u\_k\_pct} \\
+    $P_{cu}$ & copper (load) losses at rated current & kW & \texttt{p\_cu\_kw} \\
+    $P_{fe}$ & no-load losses & kW & \texttt{p\_fe\_kw} \\
+    $f_r$ & rated frequency & Hz & \texttt{f\_r\_hz} \\
+    $t_{min}$, $t_{max}$ & range of the tap positions & -- & \texttt{tap\_min}, \texttt{tap\_max} \\
+    $\Delta_t$ & voltage change per tap step & \% & \texttt{tap\_step\_pct} \\
+    -- & winding with the tap changer, line or valve side & -- & \texttt{tap\_side} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the converter transformer calculation}
+  \label{tab:tr-par}
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Transformer parameters}
+\label{sec:transformer-parameters}
+
+The transformer is described by its nameplate data, Table~\ref{tab:tr-par}.
+Referred to the line side, the elements of Figure~\ref{fig:transformer-model} are
+\begin{align}
+  R_t &= P_{cu} \cdot \left( \frac{U_{r\_line}}{S_r} \right)^{2} , \\
+  X_t &= \frac{u_k}{100} \cdot \frac{U_{r\_line}^{2}}{S_r} \cdot \frac{f}{f_r} , \\
+  \underline{Z}_t &= \frac{1}{2} \cdot \left( R_t + \mathrm{j} \cdot X_t \right) , \\
+  \underline{Z}_m &= R_{Fe} = \frac{U_{r\_line}^{2}}{P_{fe}} .
+\end{align}
+The ratio $a_{tr} = U_{v} / U_{line}$ of the ideal transformer includes the tap position:
+\begin{align}
+  a_{tr} &= \frac{U_{r\_valve}}{U_{r\_line} \cdot (1 + t \cdot \Delta_t / 100)} \quad \text{(tap on the line side)} , \\
+  a_{tr} &= \frac{U_{r\_valve} \cdot (1 + t \cdot \Delta_t / 100)}{U_{r\_line}} \quad \text{(tap on the valve side)} .
+\end{align}
+
+\subsubsection{Two-port calculation}
+\label{sec:transformer-two-port}
+
+The transformer is a two-port from the line side (input) to the valve terminals (output), with the currents positive
+towards the AC grid as for the AC line: $\underline{I}_{1}$ leaves the transformer at the line side,
+$\underline{I}_{v}$ enters it from the converter:
+\begin{align}
+  \begin{bmatrix} \underline{U}_{v} \\ \underline{I}_{v} \end{bmatrix} &= \underline{M}_{tr} \cdot \begin{bmatrix} \underline{U}_{line} \\ \underline{I}_{1} \end{bmatrix} , \\
+  \underline{M}_{tr} &=
+  \begin{bmatrix} a_{tr} \cdot \left( 1 + \dfrac{\underline{Z}_t}{\underline{Z}_m} \right) &
+                  a_{tr} \cdot \underline{Z}_t \cdot \left( 2 + \dfrac{\underline{Z}_t}{\underline{Z}_m} \right) \\[2ex]
+                  \dfrac{1}{a_{tr}} \cdot \dfrac{1}{\underline{Z}_m} &
+                  \dfrac{1}{a_{tr}} \cdot \left( 1 + \dfrac{\underline{Z}_t}{\underline{Z}_m} \right) \end{bmatrix} ,
+  \label{eq:st-transformer}
+\end{align}
+with $\underline{U}_{line}$ the complex phase voltage at the line side, i.e.\ at the station end of the AC line
+(Section~\ref{sec:station-ac-line}), or at the PCC without AC line.
+
+
+The auxiliary power $P_{aux}$ (cooling, control, building services) is supplied from the tertiary winding of the
+transformer. The parameters of the tertiary winding are usually not available, so the tertiary winding is not
+modelled: $P_{aux}$ is part of the operating point and a constant load at the line side. A constant power is not a linear element and is
+not part of $\underline{M}_{tr}$; the transformer supplies it in addition to the power towards the grid at the line
+side:
 \begin{equation}
-  \underline{I}_{1} = -\left( \frac{\underline{S}_{line} + P_{aux} / n_{conv}}{3 \cdot \underline{U}_{line}} \right)^{*} ,
+  \underline{I}_{1} = \left( \frac{\underline{S}_{line} + P_{aux}}{3 \cdot \underline{U}_{line}} \right)^{*} ,
 \end{equation}
-with $\underline{U}_{line}$ the line-side voltage (the station end of the AC line, or the PCC without AC line) and
-$\underline{S}_{line}$ the power of one converter towards the grid. The losses are
-$P_{loss\_tr} = P_{valve} - P_{line} - P_{aux} / n_{conv}$ and the loading is
-$\left| \underline{S}_{line} + P_{aux}/n_{conv} \right| / S_r$. Checks of the tap position and the loading:
+with $\underline{S}_{line}$ the power of one converter towards the grid. The losses are
+$P_{loss\_tr} = P_{valve} - P_{line} - P_{aux}$ and the loading is
+$\left| \underline{S}_{line} + P_{aux} \right| / S_r$. Checks of the tap position and the loading:
 \begin{itemize}
   \item a tap outside its range is rejected;
   \item a tap at the end of the range is a warning;
   \item a loading above 100\,\% is a warning.
 \end{itemize}
-The method \texttt{ideal} is~\eqref{eq:st-transformer} with $\underline{Z}_T = 0$ and $\underline{Y}_0 = 0$: it keeps
-the ratio and the auxiliary power and omits losses and voltage drop.
+The method \texttt{ideal} is~\eqref{eq:st-transformer} with $\underline{Z}_t = 0$ and
+$\underline{Z}_m \rightarrow \infty$: it keeps the ratio and the auxiliary power and omits losses and voltage drop.
 \FloatBarrier

@@ -1,11 +1,84 @@
 \subsection{AC Network}
 \label{sec:el-ac-network}
 
+The AC network takes the operating point at the PCC and gives the reference phasors of the station. Table~\ref{tab:acnet-in} lists the inputs, Table~\ref{tab:acnet-out} the outputs and Table~\ref{tab:acnet-par} the component parameters of the AC network.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $U_{pcc}$ & voltage at the PCC, line to line (operating point) & kV & \texttt{u\_pcc\_kv} \\
+    $f$ & frequency (operating point) & Hz & \texttt{f\_hz} \\
+    $P_{pcc}$ & active power at the PCC, towards the AC grid (operating point) & MW & \texttt{p\_mw} \\
+    $Q_{pcc}$ & reactive power at the PCC, towards the AC grid (operating point) & Mvar & \texttt{q\_mvar} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the AC network calculation}
+  \label{tab:acnet-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{pcc}$ & phase voltage at the PCC, reference phasor (angle 0) & kV & -- \\
+    $\underline{S}_{pcc}$ & complex apparent power at the PCC & MV$\cdot$A & -- \\
+    $\underline{I}_{pcc}$ & current at the PCC, towards the AC grid; magnitude in the result & kA & \texttt{i\_ka} \\
+    $U_{pcc} / U_n$ & PCC voltage in per unit & pu & \texttt{u\_pu} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the AC network calculation}
+  \label{tab:acnet-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $U_n$ & nominal voltage at the PCC, line to line & kV & \texttt{u\_n\_kv} \\
+    $f_n$ & nominal frequency & Hz & \texttt{f\_hz} \\
+    $U_{min}$, $U_{max}$ & permitted PCC voltage band; a voltage outside it is a warning & pu & \texttt{u\_min\_pu}, \texttt{u\_max\_pu} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the AC network calculation}
+  \label{tab:acnet-par}
+\end{table}
+
+\FloatBarrier
+
 The voltage is defined at the PCC, so the AC network behind it needs no impedance. The PCC holds the boundary
-values $U_{pcc}$, $f$, $P_{pcc}$ and $Q_{pcc}$ of the operating point; its current is
+values $U_{pcc}$, $f$, $P_{pcc}$ and $Q_{pcc}$ of the operating point. The phase voltage at the PCC is the reference
+phasor of the station, with the angle zero:
 \begin{equation}
-  I_{pcc} = \frac{\left| \underline{S}_{pcc} \right|}{\sqrt{3} \cdot U_{pcc}} ,
-  \qquad \underline{S}_{pcc} = P_{pcc} + \mathrm{j} \cdot Q_{pcc} .
+  \underline{U}_{pcc} = \frac{U_{pcc}}{\sqrt{3}} \cdot e^{\mathrm{j} \cdot 0} .
 \end{equation}
-The PCC voltage is reported in per unit of the nominal voltage and checked against the voltage band of the network.
+The complex apparent power at the PCC, in the sign convention of Section~\ref{sec:conventions}, is
+\begin{equation}
+  \underline{S}_{pcc} = P_{pcc} + \mathrm{j} \cdot Q_{pcc} ,
+\end{equation}
+and it is linked to the line current of the symmetrical three-phase system by
+\begin{equation}
+  \underline{S}_{pcc} = 3 \cdot \underline{U}_{pcc} \cdot \underline{I}_{pcc}^{*} .
+\end{equation}
+Solved for the current, this gives the complex PCC current, positive towards the AC grid:
+\begin{equation}
+  \underline{I}_{pcc} = \left( \frac{\underline{S}_{pcc}}{3 \cdot \underline{U}_{pcc}} \right)^{*}
+\end{equation}
+which results in the AC network current of:
+\begin{equation}
+  \underline{I}_{pcc} = \frac{P_{pcc} - \mathrm{j} \cdot Q_{pcc}}{\sqrt{3} \cdot U_{pcc}}
+\end{equation}
+
 \FloatBarrier

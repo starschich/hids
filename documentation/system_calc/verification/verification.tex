@@ -25,7 +25,7 @@ Every calculation method of a component is tested against the same contract, ind
   \item DC line: $U_{send} - U_{recv} = R_{pole} \cdot I_d$ and $P_{send} - P_{recv} = R_{pole} \cdot I_d^2$; the
         resistance at $T_{ref}$ equals the catalogue value times the length divided by $n_{sub}$, and increases with
         temperature;
-  \item converter: no active power in the arm reactance; $I_{dc} = P_{dc} / U_{dc}$; the loss parts add up to the
+  \item converter: no active power in the arm reactance; $I_{d} = P_{dc} / U_{dpp}$; the loss parts add up to the
         converter losses.
 \end{itemize}
 
@@ -36,11 +36,11 @@ physical relations on the result, each with the result pass or FAIL:
 \begin{itemize}
   \item \textbf{Converter:}
         \begin{itemize}
-          \item power balance and $I_{dc} = P_{dc}/U_{dc}$;
+          \item power balance and $I_{d} = P_{dc}/U_{dpp}$;
           \item internal voltage and modulation index;
           \item higher modulation index with more capacitive reactive power;
           \item no-load point;
-          \item arm current RMS value from the waveform against $(I_{dc}/3)^2 + (I_{ac}/2)^2$;
+          \item arm current RMS value from the waveform against $(I_{d}/3)^2 + (I_{v}/2)^2$;
           \item Kirchhoff's current law at the phase node;
           \item each arm absorbing one sixth of the losses;
           \item submodule voltage limit;

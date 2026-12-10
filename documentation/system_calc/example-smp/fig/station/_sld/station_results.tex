@@ -1,0 +1,72 @@
+\documentclass[tikz,border=0.25mm]{standalone}
+\usepackage{glyphwright}
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \node[gw/title, anchor=south west] at (-20,71.25) {Station A, station point: rectifier, P at the PCC -1000.0 MW, at the DC terminal -984.6 MW};
+  \pic[rotate=0, gw/element=S_T1] (S_T1) at (0.0,0.0) {gw/xfmr2};
+  \pic[rotate=0, gw/element=S_NS] (S_NS) at (-27.5,0.0) {gw/node};
+  \pic[rotate=0, gw/element=S_PCC] (S_PCC) at (-100.0,0.0) {gw/bus30-r90};
+  \pic[rotate=0, gw/element=S_CSE_A] (S_CSE_A) at (-80.0,0.0) {gw/cse-r270};
+  \pic[rotate=0, gw/element=S_CSE_B] (S_CSE_B) at (-47.5,0.0) {gw/cse-r90};
+  \pic[rotate=0, gw/element=S_NV] (S_NV) at (57.5,0.0) {gw/node};
+  \pic[rotate=0, gw/element=S_UR] (S_UR) at (57.5,10.0) {gw/rct};
+  \pic[rotate=0, gw/element=S_UV] (S_UV) at (57.5,30.0) {gw/vsc3};
+  \pic[rotate=0, gw/element=S_LR] (S_LR) at (57.5,-10.0) {gw/rct};
+  \pic[rotate=0, gw/element=S_LV] (S_LV) at (57.5,-30.0) {gw/vsc3};
+  \pic[rotate=0, gw/element=S_DR_P] (S_DR_P) at (105.0,50.0) {gw/rct-r90};
+  \pic[rotate=0, gw/element=S_DR_N] (S_DR_N) at (105.0,-50.0) {gw/rct-r90};
+  \draw[gw/normal] (-100,0) -- (-115,0);
+  \draw[gw/normal] (-100,0) -- (-85,0);
+  \draw[gw/normal] (-42.5,0) -- (-27.5,0);
+  \draw[gw/normal] (-27.5,0) -- (-12.5,0);
+  \draw[gw/normal] (12.5,0) -- (57.5,0);
+  \draw[gw/normal] (57.5,0) -- (57.5,2.5);
+  \draw[gw/normal] (57.5,0) -- (57.5,-2.5);
+  \draw[gw/normal] (57.5,42.5) -- (57.5,50);
+  \draw[gw/normal] (97.5,50) -- (57.5,50);
+  \draw[gw/normal] (57.5,-42.5) -- (57.5,-50);
+  \draw[gw/normal] (97.5,-50) -- (57.5,-50);
+  \draw[gw/normal] (112.5,50) -- (147.5,50);
+  \draw[gw/normal] (112.5,-50) -- (147.5,-50);
+  % line S_L1
+  \draw[gw/normal] (-72.5,0) -- (-55,0);
+  \node[gw/label, anchor=east] at (-117.5,0) {AC network};
+  \node[gw/label, anchor=west] at (150,50) {DC +};
+  \node[gw/label, anchor=west] at (150,-50) {DC $-$};
+  \node[gw/label, anchor=west] at (-97.5,20) {U\textsubscript{pcc} = 345.00 kV};
+  \node[gw/label, anchor=west] at (-97.5,15) {P\textsubscript{pcc} = -1000.0 MW};
+  \node[gw/label, anchor=west] at (-97.5,10) {Q\textsubscript{pcc} = 0.0 Mvar};
+  \node[gw/label, anchor=west] at (-97.5,5) {I\textsubscript{pcc} = 1.673 kA};
+  \node[gw/label, anchor=north] at (-63.75,-5) {P\textsubscript{loss,line} = 6.304 MW};
+  \node[gw/label, anchor=east] at (-30,20) {U\textsubscript{station} = 342.99 kV};
+  \node[gw/label, anchor=east] at (-30,15) {P\textsubscript{station} = -993.7 MW};
+  \node[gw/label, anchor=east] at (-30,10) {Q\textsubscript{station} = 15.9 Mvar};
+  \node[gw/label, anchor=east] at (-30,5) {I\textsubscript{station} = 1.673 kA};
+  \node[gw/label, anchor=north] at (0,-10) {P\textsubscript{loss,T} = 2.284 MW};
+  \node[gw/label, anchor=north] at (0,-15) {P\textsubscript{aux} = 500 kW};
+  \node[gw/label, anchor=east] at (52.5,-2.5) {U\textsubscript{valve} = 421.21 kV};
+  \node[gw/label, anchor=east] at (52.5,-7.5) {P\textsubscript{valve} = -990.9 MW};
+  \node[gw/label, anchor=east] at (52.5,-12.5) {Q\textsubscript{valve} = 146.1 Mvar};
+  \node[gw/label, anchor=east] at (52.5,-17.5) {I\textsubscript{valve} = 1.373 kA};
+  \node[gw/label, anchor=east] at (45,25) {I\textsubscript{arm,rms} = 0.800 kA};
+  \node[gw/label, anchor=east] at (45,20) {I\textsubscript{arm,peak} = 1.381 kA};
+  \node[gw/label, anchor=east] at (45,15) {U\textsubscript{arm reactor} = 12.94 kV};
+  \node[gw/label, anchor=east] at (45,10) {P\textsubscript{loss,arm reactors} = 0.384 MW};
+  \node[gw/label, anchor=west] at (70,35) {U\textsubscript{conv,rms} = 425.06 kV (L-L)};
+  \node[gw/label, anchor=west] at (70,30) {U\textsubscript{conv,peak} = 347.06 kV (L-E)};
+  \node[gw/label, anchor=west] at (70,25) {m = 0.868};
+  \node[gw/label, anchor=west] at (70,20) {P\textsubscript{loss,conv} = 5.773 MW};
+  \node[gw/label, anchor=west] at (60,62.5) {U\textsubscript{dc,conv} = 400.06 kV};
+  \node[gw/label, anchor=west] at (60,57.5) {P\textsubscript{dc,conv} = -984.8 MW};
+  \node[gw/label, anchor=west] at (60,52.5) {I\textsubscript{dc} = 1.2308 kA};
+  \node[gw/label, anchor=west] at (60,-52.5) {$-$U\textsubscript{dc,conv} = -400.06 kV};
+  \node[gw/label, anchor=north] at (105,45) {P\textsubscript{loss,DCR} = 0.151 MW (2 poles)};
+  \node[gw/label, anchor=west] at (115,62.5) {U\textsubscript{dc} = 400.00 kV};
+  \node[gw/label, anchor=west] at (115,57.5) {P\textsubscript{dc} = -984.6 MW};
+  \node[gw/label, anchor=west] at (115,52.5) {I\textsubscript{d} = 1.2308 kA};
+  \node[gw/label, anchor=west] at (115,-52.5) {$-$U\textsubscript{dc} = -400.00 kV};
+  \node[gw/label, anchor=west] at (-115,-55) {Station: rectifier};
+  \node[gw/label, anchor=west] at (-115,-60) {P\textsubscript{loss,station} = 15.397 MW};
+  \node[gw/label, anchor=west] at (-115,-65) {efficiency = 98.460 \%};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,250 @@
+{
+  "sld": "station_results",
+  "title": "Station A, station point: rectifier, P at the PCC -1000.0 MW, at the DC terminal -984.6 MW",
+  "instances": {
+    "S_T1": {
+      "symbol": "xfmr2",
+      "at": [
+        0.0,
+        0.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_NS": {
+      "symbol": "node",
+      "at": [
+        -27.5,
+        0.0
+      ],
+      "rot": 0.0
+    },
+    "S_PCC": {
+      "symbol": "bus30-r90",
+      "at": [
+        -100.0,
+        0.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_CSE_A": {
+      "symbol": "cse-r270",
+      "at": [
+        -80.0,
+        0.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_CSE_B": {
+      "symbol": "cse-r90",
+      "at": [
+        -47.5,
+        0.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_NV": {
+      "symbol": "node",
+      "at": [
+        57.5,
+        0.0
+      ],
+      "rot": 0.0
+    },
+    "S_UR": {
+      "symbol": "rct",
+      "at": [
+        57.5,
+        10.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_UV": {
+      "symbol": "vsc3",
+      "at": [
+        57.5,
+        30.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_LR": {
+      "symbol": "rct",
+      "at": [
+        57.5,
+        -10.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_LV": {
+      "symbol": "vsc3",
+      "at": [
+        57.5,
+        -30.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_DR_P": {
+      "symbol": "rct-r90",
+      "at": [
+        105.0,
+        50.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    },
+    "S_DR_N": {
+      "symbol": "rct-r90",
+      "at": [
+        105.0,
+        -50.0
+      ],
+      "rot": 0.0,
+      "hide": [
+        "tag"
+      ]
+    }
+  },
+  "lines": {
+    "S_L1": {
+      "from": "S_CSE_A.b",
+      "to": "S_CSE_B.b"
+    }
+  },
+  "nets": [
+    {
+      "name": "N1",
+      "members": [
+        "S_PCC.m",
+        [
+          -115.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "N2",
+      "members": [
+        "S_PCC.m",
+        "S_CSE_A.a"
+      ]
+    },
+    {
+      "name": "N3",
+      "members": [
+        "S_CSE_B.a",
+        "S_NS"
+      ]
+    },
+    {
+      "name": "N4",
+      "members": [
+        "S_NS",
+        "S_T1.hv"
+      ]
+    },
+    {
+      "name": "N5",
+      "members": [
+        "S_T1.lv",
+        "S_NV"
+      ]
+    },
+    {
+      "name": "N6",
+      "members": [
+        "S_NV",
+        "S_UR.b"
+      ]
+    },
+    {
+      "name": "N7",
+      "members": [
+        "S_NV",
+        "S_LR.a"
+      ]
+    },
+    {
+      "name": "N8",
+      "members": [
+        "S_UV.a",
+        [
+          57.5,
+          50.0
+        ],
+        "S_DR_P.b"
+      ]
+    },
+    {
+      "name": "N9",
+      "members": [
+        "S_LV.b",
+        [
+          57.5,
+          -50.0
+        ],
+        "S_DR_N.b"
+      ]
+    },
+    {
+      "name": "N10",
+      "members": [
+        "S_DR_P.a",
+        [
+          147.5,
+          50.0
+        ]
+      ]
+    },
+    {
+      "name": "N11",
+      "members": [
+        "S_DR_N.a",
+        [
+          147.5,
+          -50.0
+        ]
+      ]
+    },
+    {
+      "name": "J1",
+      "members": [
+        "S_UR.a",
+        "S_UV.b"
+      ],
+      "touching": true
+    },
+    {
+      "name": "J2",
+      "members": [
+        "S_LR.b",
+        "S_LV.a"
+      ],
+      "touching": true
+    }
+  ]
+}

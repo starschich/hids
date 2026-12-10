@@ -29,7 +29,8 @@ write(HERE / "onstate_table.tex", "\n".join(rows) + "\n")
 
 res = st.calculate(station, **STATION_POINT).result
 c = res.station.converter
-inp = cs.input(u_valve_kv=c.u_valve_kv, q_ac_mvar=c.q_ac_mvar, u_dc_kv=c.u_dc_kv, p_ac_mw=c.p_ac_mw,
+inp = cs.input(u_valve_kv=c.u_valve_kv, delta_valve_deg=c.delta_valve_deg, i_valve_ka=c.i_ac_ka,
+               delta_i_valve_deg=c.delta_i_valve_deg, u_dc_kv=c.u_dc_kv,
                t_water_in_c=50.0, q_water_l_per_min=10.0)
 t = cs.temperatures(converter, arm_reactor, inp)
 write(HERE / "modules_table.tex", "\n".join(

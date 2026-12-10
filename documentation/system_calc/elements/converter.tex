@@ -2,20 +2,86 @@
 \label{sec:converter}
 
 The converter is a half-bridge MMC: three phase legs, each with an upper and a lower arm of $N$ submodules and one
-arm reactor. Its inputs and outputs are:
-\begin{itemize}
-  \item input from the transformer: the valve-side voltage $U_{valve}$ and the active and reactive power $P_{ac}$,
-        $Q_{ac}$ at the valve terminals;
-  \item input from the DC side: the DC voltage $U_{dc}$ across its terminals;
-  \item output:
-        \begin{itemize}
-          \item DC power;
-          \item internal voltage and modulation index;
-          \item arm voltages and currents;
-          \item losses;
-          \item limit checks.
-        \end{itemize}
-\end{itemize}
+arm reactor.
+
+Table~\ref{tab:cv-in} lists the inputs, Table~\ref{tab:cv-out} the outputs and Table~\ref{tab:cv-par} the component parameters of the converter.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $\underline{U}_{v}$ & phase voltage at the valve terminals, magnitude $U_v$ line to line, and its angle
+      (converter transformer, Equation~\eqref{eq:st-transformer}) & kV, $^{\circ}$ & \texttt{u\_valve\_kv},
+      \texttt{delta\_valve\_deg} \\
+    $\underline{I}_{v}$ & current at the valve terminals, towards the AC grid, magnitude and angle (converter
+      transformer, Equation~\eqref{eq:st-transformer}); instead of $\underline{I}_{v}$, $P_{dc}$ or $I_{d}$ with
+      $Q_{ac}$ can be given & kA, $^{\circ}$ & \texttt{i\_valve\_ka}, \texttt{delta\_i\_valve\_deg} \\
+    $U_{dpp}$ & DC voltage across the converter terminals (DC reactor) & kV & \texttt{u\_dc\_kv} \\
+    $f$ & operating frequency & Hz & \texttt{f\_hz} \\
+    -- & third harmonic injection on or off & -- & \texttt{third\_harmonic} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inputs of the converter calculation}
+  \label{tab:cv-in}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $U_{conv}$, $\delta$ & internal converter voltage behind the arm reactors, line to line, and its angle & kV, $^{\circ}$ & \texttt{u\_conv\_kv}, \texttt{delta\_deg} \\
+    $m$ & modulation index & -- & \texttt{modulation\_index} \\
+    $I_{v}$ & AC current at the valve terminals, RMS & kA & \texttt{i\_ac\_ka} \\
+    $P_{dc}$ & DC power, towards the AC side & MW & \texttt{p\_dc\_mw} \\
+    $I_{d}$ & DC current into the positive terminal & kA & \texttt{i\_dc\_ka} \\
+    $P_{loss\_cv}$ & converter losses including the arm reactors; split into conduction, switching, submodule and arm reactor losses & MW & \texttt{p\_loss\_mw} \\
+    $Q_{arm}$ & reactive power of the arm reactors & Mvar & \texttt{q\_arm\_reactor\_mvar} \\
+    $I_{arm\_rms}$, $I_{arm\_peak}$ & arm current, RMS and peak & kA & \texttt{i\_arm\_rms\_ka}, \texttt{i\_arm\_peak\_ka} \\
+    $U_{arm\_max}$ & highest arm voltage over the period & kV & \texttt{u\_arm\_max\_kv} \\
+    $a$ & inner modulation index & -- & \texttt{a\_inner} \\
+    $W$, $\Delta W$ & stored energy of the six arms and energy variation of one arm ($C_{sm}$ given) & MJ & \texttt{w\_stored\_mj}, \texttt{dw\_arm\_mj} \\
+    $u_{c\_min}$, $u_{c\_max}$ & lowest and highest submodule capacitor voltage ($C_{sm}$ given) & kV & \texttt{u\_sm\_min\_kv}, \texttt{u\_sm\_max\_kv} \\
+    -- & exceeded limits, as warnings & -- & \texttt{limit\_violations} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Outputs of the converter calculation}
+  \label{tab:cv-out}
+\end{table}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
+    \midrule
+    $N$ & submodules per arm, including redundancy & -- & \texttt{n\_sm\_per\_arm} \\
+    $u_{sm}$ & average submodule capacitor voltage & kV & \texttt{u\_sm\_kv} \\
+    $C_{sm}$ & capacitance of one submodule (optional) & mF & \texttt{c\_sm\_mf} \\
+    -- & loss model, \texttt{percent\_losses} or \texttt{detailed} & -- & \texttt{method} \\
+    $p_{loss}$ & losses in per cent of $|P_{ac}|$ (\texttt{percent\_losses}) & \% & \texttt{loss\_pct} \\
+    $f_{sw}$ & average switching frequency of a submodule (\texttt{detailed}) & Hz & \texttt{f\_sw\_hz} \\
+    $n_{par}$ & semiconductor modules in parallel at a switch position (\texttt{detailed}) & -- & \texttt{n\_parallel} \\
+    $p_{sm}$ & constant losses per submodule (\texttt{detailed}) & W & \texttt{p\_sm\_w} \\
+    -- & semiconductor, Section~\ref{sec:thermal} (\texttt{detailed}) & -- & \texttt{semiconductor} \\
+    $L_{arm}$, $R_{arm}$ & inductance and resistance of one arm reactor (arm reactor component) & mH, $\Omega$ & \texttt{l\_mh}, \texttt{r\_ohm} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Component parameters of the converter calculation}
+  \label{tab:cv-par}
+\end{table}
+
+\FloatBarrier
+
 The model assumes
 \begin{itemize}
   \item balanced operation without circulating current;
@@ -23,78 +89,284 @@ The model assumes
 \end{itemize}
 The arm reactors and the semiconductors are components of their own (Section~\ref{sec:thermal}).
 
-\label{sec:converter-arm}
+Figure~\ref{fig:converter-setup} shows the set-up of the converter from the valve-side AC terminals a, b and c to the
+DC terminals. The converter transformer is an element of its own (Section~\ref{sec:station-transformer}) and is not shown. The
+voltages and currents carry the symbols of the equations of this report; Table~\ref{tab:iec-symbols} gives the
+quantity each symbol stands for and the corresponding symbol of IEC 62747. The symbols are drawn for phase a;
+phases b and c carry the same quantities, shifted by $120^{\circ}$.
 
-\subsubsection{Internal voltage and modulation index}
+The arrows in Figure~\ref{fig:converter-setup} give the positive direction of each current (red) and voltage (blue).
+A voltage is positive when the potential at the tail of its arrow is above the potential at the head. The currents:
 
-The upper and lower arm reactors of a phase act in parallel for the AC current, so the equivalent reactance per
-phase is $X = \omega \cdot L_{arm} / 2$. With the valve-side phase voltage $U_{ph} = U_{valve} / \sqrt{3}$ as phase
-reference, the AC current towards the grid and the internal voltage behind the arm reactors are
-\begin{equation}
-  \underline{I} = \frac{\left( P_{ac} + \mathrm{j} \cdot Q_{ac} \right)^{*}}{3 \cdot U_{ph}} , \qquad
-  \underline{E} = U_{ph} + \mathrm{j} \cdot X \cdot \underline{I} , \qquad
-  U_{conv} = \sqrt{3} \cdot |\underline{E}| .
-\end{equation}
-The arm reactance carries no active power; it absorbs $Q_{arm} = 3 \cdot X \cdot I^2$. The modulation index is the
-peak phase voltage in per unit of half the DC voltage:
-\begin{equation}
-  m = \frac{2 \cdot \sqrt{2} \cdot U_{conv}}{\sqrt{3} \cdot U_{dc}} .
-\end{equation}
+\begin{itemize}
+  \item $i_{valve\_u}$, $i_{valve\_l}$, upper and lower arm: from the positive towards the negative DC terminal;
+  \item $i_{v}$: from the converter towards the AC grid, as all AC currents of this report
+        (Section~\ref{sec:conventions});
+  \item $I_{d}$: into the converter at the positive DC terminal and out of it at the negative DC terminal, so that
+        $I_{d} > 0$ in inverter operation.
+\end{itemize}
+
+The voltages:
+
+\begin{itemize}
+  \item $u_{valve\_u}$, $u_{valve\_l}$, upper and lower arm: across the valve, from its positive-terminal side to
+        its negative-terminal side, in the direction of the arm current;
+  \item $u_{L\_u}$, $u_{L\_l}$, upper and lower arm: across the arm reactor, in the same direction, e.g.\
+        $u_{L\_u} = R_{arm} \cdot i_{valve\_u} + L_{arm} \cdot \mathrm{d}i_{valve\_u} / \mathrm{d}t$.
+  \item $U_{dpp}$: across the converter, from the positive to the negative DC terminal; the converter calculation
+        uses this voltage, not the voltage pole to earth.
+\end{itemize}
+
+The equations of this section use these directions. The hvdc\_lf code counts the arm currents towards the positive
+DC terminal (fields \texttt{i\_upper\_ka}, \texttt{i\_lower\_ka}), the negative of $i_{valve\_u}$ and
+$i_{valve\_l}$; its arm voltages (\texttt{u\_upper\_kv}, \texttt{u\_lower\_kv}) are the valve voltages
+$u_{valve\_u}$ and $u_{valve\_l}$.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    \textbf{Figure and report} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{IEC 62747}} \\
+    \midrule
+    $u_{v}$, $i_{v}$ & voltage and current at the valve terminals of phase a (phasors $\underline{U}_{v}$,
+      $\underline{I}_{v}$) & $U_{v}$, $I_{v}$ \\
+    $u_{valve\_u}$, $u_{valve\_l}$ & voltage across the valve of the upper and the lower arm & $U_{valve}$ \\
+    $i_{valve\_u}$, $i_{valve\_l}$ & current of the upper and the lower arm & $I_{valve}$ \\
+    $u_{L\_u}$, $u_{L\_l}$ & voltage across the arm reactor of the upper and the lower arm & -- \\
+    $I_{d}$ & DC current & $I_{d}$ \\
+    $U_{dpp}$ & DC voltage pole to pole, across the converter & $U_{dpp}$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Symbols of Figure~\ref{fig:converter-setup} and of this report, and the corresponding symbols of
+           IEC 62747}
+  \label{tab:iec-symbols}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{elements/fig/mmc_converter.pdf}
+  \caption{Set-up of the MMC converter in the load flow model: three phase legs with two arms of $N$ half-bridge
+           submodules and one arm reactor each; voltages and currents with the symbols of the equations, arrows in the positive
+           direction of the currents (red) and voltages (blue)}
+  \label{fig:converter-setup}
+\end{figure}
 
 \subsubsection{Arm voltages and currents}
+\label{sec:converter-arm}
 
-Over one period, with $e(t) = \sqrt{2} \cdot |\underline{E}| \cdot \cos(\omega t)$ and the AC current $i_{ac}(t)$,
-the arms of phase a carry
-\begin{align}
-  u_{upper}(t) &= \frac{U_{dc}}{2} - \left( e(t) + e_3(t) \right) , &
-  i_{upper}(t) &= -\frac{I_{dc}}{3} - \frac{i_{ac}(t)}{2} , \\
-  u_{lower}(t) &= \frac{U_{dc}}{2} + \left( e(t) + e_3(t) \right) , &
-  i_{lower}(t) &= -\frac{I_{dc}}{3} + \frac{i_{ac}(t)}{2} ,
-\end{align}
-with the arm currents in their physical direction (upper arm towards the positive terminal) and $I_{dc} > 0$ into
-the positive terminal (inverter). Each arm carries a third of the DC current and half of the AC current:
+The converter takes the outputs of the transformer two-port, Equation~\eqref{eq:st-transformer}: the complex phase
+voltage $\underline{U}_{v}$ and the current $\underline{I}_{v}$ at the valve terminals, positive towards the AC grid,
+with the instantaneous values $u_v(t)$ and $i_v(t)$ of phase a. The power at the valve terminals is
 \begin{equation}
-  I_{arm\_rms} = \sqrt{\left( \frac{I_{dc}}{3} \right)^2 + \left( \frac{I_{ac}}{2} \right)^2} , \qquad
-  I_{arm\_peak} = \frac{|I_{dc}|}{3} + \frac{\sqrt{2} \cdot I_{ac}}{2} .
+  P_{ac} + \mathrm{j} \cdot Q_{ac} = 3 \cdot \underline{U}_{v} \cdot \underline{I}_{v}^{*} .
 \end{equation}
-The arm reactor losses are $P_{loss\_arm} = 6 \cdot R_{arm} \cdot I_{arm\_rms}^2$. The inserted submodules of an arm
-follow its voltage, $n_{ins}(t) = u_{arm}(t) / u_{sm}$, bounded by 0 and $N$.
+The result depends only on $U_v$, $I_v$ and the angle between them; a common phase reference of
+$\underline{U}_{v}$ and $\underline{I}_{v}$ does not change it. With $P_{dc}$ or $I_{d}$ given instead of
+$\underline{I}_{v}$, the current $\underline{I}_{v} = \left( (P_{ac} + \mathrm{j} \cdot Q_{ac}) / (3 \cdot
+\underline{U}_{v}) \right)^{*}$ is iterated (Section~\ref{sec:converter-dc-side}).
+
+\paragraph{Arm currents.}
+Each phase leg carries a third of the DC current, shared by the upper and the lower arm, and the AC current of its
+phase, divided equally between the two arms. In the directions of Figure~\ref{fig:converter-setup}, from the positive
+towards the negative DC terminal,
+\begin{align}
+  i_{valve\_u}(t) &= \frac{I_{d}}{3} + \frac{i_{v}(t)}{2} , \\
+  i_{valve\_l}(t) &= \frac{I_{d}}{3} - \frac{i_{v}(t)}{2} ,
+\end{align}
+which fulfils Kirchhoff's current law at the AC node of the phase, $i_{valve\_u} - i_{valve\_l} = i_{v}$. The DC
+current gives both arm currents the same offset $I_{d} / 3$. Its sign follows the operating mode,
+Figure~\ref{fig:arm-currents}:
+\begin{itemize}
+  \item rectifier: $I_{d} < 0$, the DC current leaves the converter at the positive DC terminal and the offset is
+        negative;
+  \item inverter: $I_{d} > 0$, the DC current enters the converter at the positive DC terminal and the offset is
+        positive.
+\end{itemize}
+The AC components of the two arms are in antiphase. The RMS and the peak value of an arm current are
+\begin{align}
+  I_{arm\_rms} &= \sqrt{\left( \frac{I_{d}}{3} \right)^2 + \left( \frac{I_{v}}{2} \right)^2} , \\
+  I_{arm\_peak} &= \frac{|I_{d}|}{3} + \frac{\sqrt{2} \cdot I_{v}}{2} ,
+\end{align}
+and the arm reactor losses are $P_{loss\_arm} = 6 \cdot R_{arm} \cdot I_{arm\_rms}^2$.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{elements/fig/arm_currents.pdf}
+  \caption{Arm currents $i_{valve\_u}$, $i_{valve\_l}$ and AC current $i_v$ of phase a over one period, converter of
+           the worked example (Section~\ref{sec:converter-example}) as rectifier and as inverter at 1000\,MW at the
+           PCC; dotted: the offset $I_d / 3$}
+  \label{fig:arm-currents}
+\end{figure}
+
+\paragraph{Arm voltages.}
+The arm voltages follow from Kirchhoff's voltage law around the loops of phase a in Figure~\ref{fig:converter-setup},
+with the DC voltage split into two halves of $U_{dpp} / 2$ around the virtual midpoint of the DC side:
+\begin{align}
+  \frac{U_{dpp}}{2} &= u_{valve\_u}(t) + u_{L\_u}(t) + u_{v}(t) , \\
+  \frac{U_{dpp}}{2} &= u_{valve\_l}(t) + u_{L\_l}(t) - u_{v}(t) .
+\end{align}
+The voltage elements of each loop are:
+\begin{itemize}
+  \item the DC voltage $U_{dpp} / 2$;
+  \item the valve voltage $u_{valve}$, produced by the inserted submodules of the arm;
+  \item the arm reactor voltage $u_{L}$;
+  \item the valve-side phase voltage $u_v$.
+\end{itemize}
+The resistance of the arm reactor causes losses but is neglected in the voltages. The DC part of the arm currents
+causes no voltage across the inductance, so with $L_{arm}$ the inductance of one arm reactor
+\begin{align}
+  u_{L\_u}(t) &= L_{arm} \cdot \frac{\mathrm{d}i_{valve\_u}}{\mathrm{d}t} = \frac{L_{arm}}{2} \cdot
+                 \frac{\mathrm{d}i_{v}}{\mathrm{d}t} , \\
+  u_{L\_l}(t) &= L_{arm} \cdot \frac{\mathrm{d}i_{valve\_l}}{\mathrm{d}t} = -\frac{L_{arm}}{2} \cdot
+                 \frac{\mathrm{d}i_{v}}{\mathrm{d}t} .
+\end{align}
+For the AC current the two arm reactors of a phase act in parallel. The converter voltage $e(t)$ is the AC voltage
+that the arms produce behind the arm reactors:
+\begin{equation}
+  e(t) = u_{v}(t) + \frac{L_{arm}}{2} \cdot \frac{\mathrm{d}i_{v}}{\mathrm{d}t} ,
+\end{equation}
+or, as phasor, with the equivalent reactance $X = \omega \cdot L_{arm} / 2$ per phase,
+\begin{align}
+  \underline{E} &= \underline{U}_{v} + \mathrm{j} \cdot X \cdot \underline{I}_{v} , \\
+  U_{conv} &= \sqrt{3} \cdot |\underline{E}| .
+\end{align}
+The arm reactance carries no active power; it absorbs $Q_{arm} = 3 \cdot X \cdot I_v^2$. Inserted into the loop
+equations, $e(t)$ gives the valve voltages
+\begin{align}
+  u_{valve\_u}(t) &= \frac{U_{dpp}}{2} - e(t) , \\
+  u_{valve\_l}(t) &= \frac{U_{dpp}}{2} + e(t) .
+\end{align}
+The sum of the two valve voltages is $U_{dpp}$ at every instant; the converter voltage moves the share between the
+upper and the lower arm. A half-bridge submodule inserts its capacitor voltage or zero, never a negative voltage, so
+\begin{equation}
+  0 \le u_{valve}(t) \le N \cdot u_{sm}
+\end{equation}
+for both arms. The inserted submodules of an arm follow its voltage, $n_{ins}(t) = u_{valve}(t) / u_{sm}$, bounded by
+0 and $N$. Figure~\ref{fig:arm-voltages} shows the voltages of the worked example: both valve voltages stay positive,
+and the arm reactor voltages are small compared with them.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{elements/fig/arm_voltages.pdf}
+  \caption{Converter voltage $e$, valve voltages $u_{valve\_u}$, $u_{valve\_l}$ and arm reactor voltages
+           $u_{L\_u}$, $u_{L\_l}$ of phase a over one period, converter of the worked example as rectifier at
+           1000\,MW at the PCC}
+  \label{fig:arm-voltages}
+\end{figure}
+
+In the following, $u_{arm}$ and $i_{arm}$ stand for the valve voltage and the arm current of either arm.
+
+\subsubsection{Modulation index}
+\label{sec:converter-modulation}
+
+The modulation index is the peak of the converter voltage in per unit of half the DC voltage:
+\begin{align}
+  \hat{e} &= \sqrt{2} \cdot |\underline{E}| , \\
+  m &= \frac{\hat{e}}{U_{dpp} / 2} = \frac{2 \cdot \sqrt{2} \cdot U_{conv}}{\sqrt{3} \cdot U_{dpp}} .
+\end{align}
+With $e(t) = \hat{e} \cdot \cos(\omega t)$, the valve voltages of Section~\ref{sec:converter-arm} reach their
+lowest value $U_{dpp} / 2 \cdot (1 - m)$. A positive valve voltage therefore requires $m \le 1$: without further
+measures the half-bridge converter cannot produce an AC voltage peak above half the DC voltage. The highest valve
+voltage is $U_{dpp} / 2 \cdot (1 + m)$; it must not exceed the sum of the capacitor voltages $N \cdot u_{sm}$.
+Third harmonic injection, Section~\ref{sec:converter-third-harmonic}, raises the limit of the modulation index.
 
 \subsubsection{Third harmonic injection}
+\label{sec:converter-third-harmonic}
 
-With third harmonic injection the arm voltages contain the zero-sequence component
-$e_3(t) = -\tfrac{\sqrt{2} \cdot |\underline{E}|}{6} \cdot \cos(3 \omega t)$. It cancels between the phases and does
-not change the AC side. It lowers the peak of $e + e_3$ to $\sqrt{3}/2$ of the fundamental peak. The peak factor is
-$k_3 = 1$ without and $k_3 = \sqrt{3}/2$ with injection.
+Third harmonic injection adds a zero-sequence component of three times the fundamental frequency to the converter
+voltage of all three phases:
+\begin{align}
+  e_3(t) &= -\frac{\hat{e}}{6} \cdot \cos(3 \omega t) , \\
+  u_{valve\_u}(t) &= \frac{U_{dpp}}{2} - \left( e(t) + e_3(t) \right) , \\
+  u_{valve\_l}(t) &= \frac{U_{dpp}}{2} + \left( e(t) + e_3(t) \right) .
+\end{align}
+The third harmonic has the same phase in the three phases, so it cancels in the line-to-line voltages and does not
+change the AC side: $\underline{U}_{v}$, $\underline{I}_{v}$, $P_{ac}$ and $Q_{ac}$ remain those of the fundamental.
+The proof follows from the converter voltages of the three phases, which are shifted by $120^{\circ}$:
+\begin{align}
+  e_a(t) &= \hat{e} \cdot \cos(\omega t) , \\
+  e_b(t) &= \hat{e} \cdot \cos\left(\omega t - \tfrac{2 \pi}{3}\right) , \\
+  e_c(t) &= \hat{e} \cdot \cos\left(\omega t - \tfrac{4 \pi}{3}\right) .
+\end{align}
+The third harmonic of each phase is formed from its own fundamental with the triple angle:
+\begin{align}
+  e_{3\_a}(t) &= -\frac{\hat{e}}{6} \cdot \cos(3 \omega t) , \\
+  e_{3\_b}(t) &= -\frac{\hat{e}}{6} \cdot \cos\left(3 \omega t - 2 \pi\right) , \\
+  e_{3\_c}(t) &= -\frac{\hat{e}}{6} \cdot \cos\left(3 \omega t - 4 \pi\right) .
+\end{align}
+The cosine is periodic with $2 \pi$, so the three third harmonics are identical, a zero-sequence voltage:
+\begin{equation}
+  e_{3\_a}(t) = e_{3\_b}(t) = e_{3\_c}(t) = e_3(t) .
+\end{equation}
+The line-to-line converter voltage between phases a and b is the difference of the two phase voltages:
+\begin{align}
+  e_{ab}(t) &= \left( e_a(t) + e_3(t) \right) - \left( e_b(t) + e_3(t) \right) , \\
+  e_{ab}(t) &= e_a(t) - e_b(t) ,
+\end{align}
+and the same holds for $e_{bc}$ and $e_{ca}$: the line-to-line voltages contain no third harmonic. The converter is
+connected to the valve winding of the transformer by three conductors without a neutral connection, so the AC
+currents of the three phases add up to zero at every instant:
+\begin{equation}
+  i_{v\_a}(t) + i_{v\_b}(t) + i_{v\_c}(t) = 0 .
+\end{equation}
+A current of zero sequence, the same in the three phases, cannot flow under this condition. The zero-sequence voltage
+$e_3$ therefore drives no current and causes no voltage drop across the arm reactors; it raises and lowers the
+potential of the neutral of the valve winding against the midpoint of the DC side by $e_3(t)$. The phase voltages of
+the valve winding against its own neutral, the currents $\underline{I}_{v}$ and the powers are those of the
+fundamental, without and with injection. In the valve voltages $e_3$ is present; this is the purpose of the
+injection.
+It flattens the peaks of $e + e_3$, whose highest value is $\sqrt{3}/2$ of the fundamental peak, reached at
+$\omega t = 30^{\circ}$. The peak factor $k_3$ expresses this:
+\begin{itemize}
+  \item $k_3 = 1$ without third harmonic injection;
+  \item $k_3 = \sqrt{3}/2 = 0.866$ with third harmonic injection.
+\end{itemize}
+The arms have to produce the peak $k_3 \cdot \hat{e}$, so the share of the DC voltage used by the arms, $k_3 \cdot m$,
+is 13.4\,\% lower with injection than without. The condition of a positive valve voltage becomes $k_3 \cdot m \le 1$,
+i.e.\ $m \le 2 / \sqrt{3} = 1.155$ with injection: for the same DC voltage the converter produces a fundamental AC
+voltage up to 15.5\,\% higher, or for the same AC voltage it needs a DC voltage up to 13.4\,\% lower.
+Figure~\ref{fig:third-harmonic} shows the valve voltage of the upper arm at $m = 1.1$: without injection it becomes
+negative, which a half-bridge cannot produce; with injection it stays positive.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{elements/fig/third_harmonic.pdf}
+  \caption{Converter voltage and valve voltage of the upper arm in per unit of $U_{dpp} / 2$ at $m = 1.1$, without
+           (left) and with (right) third harmonic injection}
+  \label{fig:third-harmonic}
+\end{figure}
 
 \subsubsection{Limits}
 \label{sec:converter-limits}
 
 A half-bridge arm cannot produce a negative voltage, and its voltage cannot exceed the sum of its capacitor
 voltages:
-\begin{equation}
-  k_3 \cdot m \le 1 , \qquad
-  U_{arm\_max} = \frac{U_{dc}}{2} \cdot \left( 1 + k_3 \cdot m \right) \le N \cdot u_{sm} .
-\end{equation}
+\begin{align}
+  k_3 \cdot m &\le 1 , \\
+  U_{arm\_max} &= \frac{U_{dpp}}{2} \cdot \left( 1 + k_3 \cdot m \right) \le N \cdot u_{sm} .
+\end{align}
 The highest modulation index at a given DC voltage is therefore
-$m_{max} = \min\left( 1, \, 2 \cdot N \cdot u_{sm} / U_{dc} - 1 \right) / k_3$. An exceeded limit is a warning of
+$m_{max} = \min\left( 1, \, 2 \cdot N \cdot u_{sm} / U_{dpp} - 1 \right) / k_3$. An exceeded limit is a warning of
 the result; the calculation is not stopped. The reactive power the converter can provide at a given active power is
 the circle $|\underline{E}| \le E_{max}$ in the $PQ$ plane:
 \begin{itemize}
-  \item centre $Q = -U_{valve}^2 / X$;
-  \item radius $U_{valve} \cdot E_{max} / X$;
-  \item $E_{max} = m_{max} \cdot \sqrt{3} \cdot U_{dc} / (2 \cdot \sqrt{2})$, line-to-line.
+  \item centre $Q = -U_{v}^2 / X$;
+  \item radius $U_{v} \cdot E_{max} / X$;
+  \item $E_{max} = m_{max} \cdot \sqrt{3} \cdot U_{dpp} / (2 \cdot \sqrt{2})$, line-to-line.
 \end{itemize}
 
 \subsubsection{DC side}
+\label{sec:converter-dc-side}
 
 The DC power is the AC power plus the losses, and the DC current follows from the DC voltage:
-\begin{equation}
-  P_{dc} = P_{ac} + P_{loss\_cv} , \qquad I_{dc} = \frac{P_{dc}}{U_{dc}} ,
-\end{equation}
+\begin{align}
+  P_{dc} &= P_{ac} + P_{loss\_cv} , \\
+  I_{d} &= \frac{P_{dc}}{U_{dpp}} ,
+\end{align}
 both in the convention of Section~\ref{sec:conventions} ($P_{dc} < 0$ for a rectifier). The converter can also be
-calculated with $P_{dc}$ or $I_{dc}$ given; then $P_{ac} = P_{dc} - P_{loss\_cv}(P_{ac})$ is iterated to a change
-below $10^{-10}$ of $|P_{dc}|$.
+calculated with $P_{dc}$ or $I_{d}$ and $Q_{ac}$ given; then $P_{ac} = P_{dc} - P_{loss\_cv}(P_{ac})$ is iterated
+to a change below $10^{-10}$ of $|P_{dc}|$, with the valve current of $P_{ac} + \mathrm{j} \cdot Q_{ac}$ in each step.
 
 \label{sec:converter-losses}
 
@@ -108,7 +380,7 @@ $P_{loss\_cv} = \tfrac{p_{loss}}{100} \cdot |P_{ac}| + 6 \cdot R_{arm} \cdot I_{
 The detailed model calculates the semiconductor losses from the arm voltages and currents of one period, sampled at
 $M = 360$ points. In every arm the current flows through one switch position of each submodule, Table~\ref{tab:switch-positions}:
 the upper switch position (T1/D1) of an inserted submodule and the lower switch position (T2/D2) of a bypassed one.
-The charging current ($-i_{arm} > 0$) flows into the capacitor.
+The charging current ($i_{arm} > 0$, from the positive-terminal side into the arm) flows into the capacitor.
 
 \begin{table}[!ht]
   \centering
@@ -160,26 +432,48 @@ The upper and lower arms of a phase have the same losses; the three phases are e
 
 \subsubsection{Loss iteration}
 
-The arm currents contain $I_{dc} / 3$, and $I_{dc} = (P_{ac} + P_{loss\_cv}) / U_{dc}$ depends on the losses. The
+The arm currents contain $I_{d} / 3$, and $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$ depends on the losses. The
 losses are found by a fixed-point iteration on $P_{loss\_cv}$, starting from zero, until the change is below
-$10^{-12} \cdot \max(1, |P_{ac}|)$.
+$10^{-12} \cdot \max(1, |P_{ac}|)$. Figure~\ref{fig:converter-iteration} shows the steps:
+\begin{enumerate}
+  \item the converter voltage $\underline{E}$, the modulation index and the power $P_{ac} + \mathrm{j} \cdot Q_{ac}$
+        follow directly from $\underline{U}_{v}$ and $\underline{I}_{v}$; they do not depend on the losses;
+  \item with $P_{loss\_cv} = 0$ the DC current is $I_{d} = P_{ac} / U_{dpp}$;
+  \item the arm currents and valve voltages over one period give the losses of the loss model at this $I_d$;
+  \item the DC current is corrected with these losses, $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$, and steps 3 and
+        4 are repeated until the losses no longer change;
+  \item $P_{dc}$, the capacitor ripple, the junction temperatures and the limit checks are calculated at the final
+        $I_d$.
+\end{enumerate}
+With $P_{dc}$ or $I_d$ given instead of $\underline{I}_{v}$ (Section~\ref{sec:converter-dc-side}), an outer loop,
+dashed in Figure~\ref{fig:converter-iteration}, starts from $P_{ac} = P_{dc\_given}$, calculates the valve current
+of $P_{ac} + \mathrm{j} \cdot Q_{ac}$, runs the inner loop and corrects $P_{ac} = P_{dc\_given} - P_{loss\_cv}$
+until $P_{dc}$ changes by less than $10^{-10} \cdot \max(1, |P_{dc}|)$.
+
+\begin{figure}[!ht]
+  \centering
+  \input{elements/fig/converter_iteration}
+  \caption{Iteration of the converter calculation: inner loop on the losses and the DC current; outer loop
+           (dashed) with the DC power or the DC current given}
+  \label{fig:converter-iteration}
+\end{figure}
 
 \label{sec:converter-capacitors}
 
 \subsubsection{Capacitor voltage ripple}
 
 With the submodule capacitance $C_{sm}$ given, the variation of the capacitor voltages over one period is calculated.
-An arm takes the power $p(t) = -u_{arm}(t) \cdot i_{arm}(t)$ (charging current). Its mean is the share of the
+An arm takes the power $p(t) = u_{arm}(t) \cdot i_{arm}(t)$. Its mean is the share of the
 losses of the arm; the remainder charges and discharges the inserted capacitors. The energy variation of an arm is
 \begin{equation}
   \Delta W(t) = \int_0^t \left( p(t') - \overline{p} \right) \mathrm{d}t' ,
 \end{equation}
 evaluated over the $M$ samples. Around the stored energy $W_0 = N \cdot C_{sm} \cdot u_{sm}^2 / 2$ of an arm,
 with the capacitors of an arm balanced and $u_{sm}$ their average voltage,
-\begin{equation}
-  W(t) = W_0 + \Delta W(t) - \overline{\Delta W} , \qquad
-  u_c(t) = \sqrt{\frac{2 \cdot W(t)}{N \cdot C_{sm}}} .
-\end{equation}
+\begin{align}
+  W(t) &= W_0 + \Delta W(t) - \overline{\Delta W} , \\
+  u_c(t) &= \sqrt{\frac{2 \cdot W(t)}{N \cdot C_{sm}}} .
+\end{align}
 The result gives
 \begin{itemize}
   \item the stored energy of the six arms, absolute and per MV$\cdot$A of $|\underline{S}_{ac}|$;

@@ -1,0 +1,49 @@
+% Iteration of the converter calculation (hvdc_lf components/converter/calc.py: calculate, _iterate, calculate_dc).
+% Inner loop: losses and DC current (fixed point on P_loss_cv). Outer loop, dashed: P_dc or I_d given (P_ac iterated).
+% Hand-made TikZ.
+\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\footnotesize, node distance=4.5mm and 6mm,
+    box/.style={draw=black!60, rounded corners=0.8mm, minimum width=5.6cm, minimum height=0.85cm, align=center,
+                fill=white, inner sep=1.2mm},
+    io/.style={box, fill=black!6},
+    dcbox/.style={box, minimum width=5.0cm, densely dashed},
+    test/.style={draw=black!60, diamond, aspect=2.6, align=center, inner sep=0.6mm, fill=white},
+    flow/.style={-{Latex[length=2mm]}, line width=0.3mm},
+    note/.style={font=\sffamily\scriptsize, text=black!65}]
+  % --- main column: AC side given --------------------------------------------------------------------------
+  \node[io] (in) {Input: $\underline{U}_{v}$, $\underline{I}_{v}$ (transformer), $U_{dpp}$, $f$};
+  \node[box, below=of in] (e) {$\underline{E} = \underline{U}_{v} + \mathrm{j} \cdot X \cdot \underline{I}_{v}$,
+                               \quad $m$\\[0.5mm]
+                               $P_{ac} + \mathrm{j} \cdot Q_{ac} = 3 \cdot \underline{U}_{v} \cdot \underline{I}_{v}^{*}$};
+  \node[box, below=of e] (start) {start: $P_{loss\_cv} = 0$};
+  \node[box, below=of start] (id) {$I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$};
+  \node[box, below=of id] (arm) {arm currents and valve voltages over one period\\[0.5mm]
+                                 losses $P_{loss\_cv}(I_{d})$ of the loss model};
+  \node[test, below=of arm] (conv) {change of $P_{loss\_cv}$\\$< 10^{-12} \cdot \max(1, |P_{ac}|)$?};
+  \node[box, below=of conv] (dc) {$P_{dc} = P_{ac} + P_{loss\_cv}$, \quad $I_{d} = P_{dc} / U_{dpp}$\\[0.5mm]
+                                  capacitor ripple, junction temperatures, limits};
+  \node[io, below=of dc] (out) {Result of the converter};
+  \draw[flow] (in) -- (e);
+  \draw[flow] (e) -- (start);
+  \draw[flow] (start) -- (id);
+  \draw[flow] (id) -- (arm);
+  \draw[flow] (arm) -- (conv);
+  \draw[flow] (conv) -- node[right, note] {yes} (dc);
+  \draw[flow] (conv.west) -- ++(-0.9, 0) node[above, note, pos=0.4] {no} |- (id.west);
+  \draw[flow] (dc) -- (out);
+  % --- right column: DC side given (outer loop, dashed) ------------------------------------------------------
+  \node[io, dcbox, right=14mm of in] (inD) {Input: $P_{dc\_given}$ or $I_{d}$,\\$Q_{ac}$, $\underline{U}_{v}$,
+                                            $U_{dpp}$, $f$};
+  \node[dcbox, right=14mm of e] (pac) {start: $P_{ac} = P_{dc\_given}$};
+  \node[dcbox, right=14mm of id] (iv) {$\underline{I}_{v} = \left( (P_{ac} + \mathrm{j} \cdot Q_{ac}) /
+                                       (3 \cdot \underline{U}_{v}) \right)^{*}$};
+  \node[dcbox, right=14mm of arm] (upd) {$P_{ac} = P_{dc\_given} - P_{loss\_cv}$};
+  \node[test, densely dashed, right=8mm of dc] (convD) {change of $P_{dc}$\\$< 10^{-10} \cdot \max(1, |P_{dc}|)$?};
+  \draw[flow, densely dashed] (inD) -- (pac);
+  \draw[flow, densely dashed] (pac) -- (iv);
+  \draw[flow, densely dashed] (iv.west) -- ++(-0.5, 0) |- (e.east);
+  \draw[flow, densely dashed] (dc.east) -- (convD.west);
+  \draw[flow, densely dashed] (convD.north) -- node[right, note] {no} (upd.south);
+  \draw[flow, densely dashed] (upd.north) -- (iv.south);
+  \draw[flow, densely dashed] (convD.south) |- node[pos=0.25, right, note] {yes} (out.east);
+  \node[note, anchor=south, align=center] at ([yshift=1mm]inD.north) {dashed: only with $P_{dc}$ or $I_{d}$ given};
+\end{tikzpicture}

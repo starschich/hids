@@ -1,0 +1,125 @@
+%% glyphwright-symbols.tex -- generated, do not edit by hand
+
+% Transformer, two windings, connections not specified
+%   IEC 60617 06-09-02  transformer, two windings (form 2, circles)
+\tikzset{gw/xfmr2/.pic={
+  \draw[gw/normal] (-3.750mm,0.000mm) circle [radius=5.000mm];
+  \draw[gw/normal] (3.750mm,0.000mm) circle [radius=5.000mm];
+  \draw[gw/normal] (-8.750mm,0.000mm) -- (-12.500mm,0.000mm);
+  \coordinate (-hv) at (-12.500mm,0.000mm);
+  \draw[gw/normal] (8.750mm,0.000mm) -- (12.500mm,0.000mm);
+  \coordinate (-lv) at (12.500mm,0.000mm);
+  \coordinate (-hv_centre) at (-3.750mm,0.000mm);
+  \coordinate (-lv_centre) at (3.750mm,0.000mm);
+  \coordinate (-label) at (0.000mm,7.500mm);
+  \coordinate (-tag) at (0.000mm,-5.000mm);
+}}
+
+% Connection node
+%   IEC 60617 03-02-02  junction of conductors (connection dot) (verify)
+\tikzset{gw/node/.pic={
+  \fill[gw/solid] (0.000mm,0.000mm) circle [radius=0.400mm];
+  \coordinate (-a) at (0.000mm,0.000mm);
+  \coordinate (-label) at (1.250mm,1.250mm);
+}}
+
+% Busbar, 30 mm
+%   IEC 60617 03-01-01  conductor / busbar, drawn with the thick line (verify)
+\tikzset{gw/bus30-r90/.pic={
+  \draw[gw/thick] (0.000mm,15.000mm) -- (0.000mm,-15.000mm);
+  \coordinate (-a) at (0.000mm,15.000mm);
+  \coordinate (-m) at (0.000mm,0.000mm);
+  \coordinate (-b) at (0.000mm,-15.000mm);
+  \coordinate (-label) at (2.500mm,0.000mm);
+  \coordinate (-tag) at (0.000mm,17.500mm);
+}}
+
+% Cable sealing end
+%   IEC 60617 S00051  cable sealing end, one-core cable
+\tikzset{gw/cse-r270/.pic={
+  \draw[gw/normal] (-5.000mm,0.000mm) -- (0.000mm,0.000mm);
+  \coordinate (-a) at (-5.000mm,0.000mm);
+  \draw[gw/normal] (2.500mm,0.000mm) -- (7.500mm,0.000mm);
+  \coordinate (-b) at (7.500mm,0.000mm);
+  \draw[gw/normal] (0.000mm,-2.500mm) -- (0.000mm,2.500mm) -- (2.500mm,1.000mm) -- (2.500mm,-1.000mm) -- cycle;
+  \coordinate (-label) at (1.250mm,3.750mm);
+  \coordinate (-tag) at (1.250mm,-3.750mm);
+}}
+
+% Cable sealing end
+%   IEC 60617 S00051  cable sealing end, one-core cable
+\tikzset{gw/cse-r90/.pic={
+  \draw[gw/normal] (5.000mm,0.000mm) -- (0.000mm,0.000mm);
+  \coordinate (-a) at (5.000mm,0.000mm);
+  \draw[gw/normal] (-2.500mm,0.000mm) -- (-7.500mm,0.000mm);
+  \coordinate (-b) at (-7.500mm,0.000mm);
+  \draw[gw/normal] (0.000mm,2.500mm) -- (0.000mm,-2.500mm) -- (-2.500mm,-1.000mm) -- (-2.500mm,1.000mm) -- cycle;
+  \coordinate (-label) at (-1.250mm,-3.750mm);
+  \coordinate (-tag) at (-1.250mm,3.750mm);
+}}
+
+% Reactor
+%   IEC 60617 04-03-01  inductor / reactor, single-line form (verify)
+\tikzset{gw/rct/.pic={
+  \draw[gw/normal] (0.000mm,0.000mm) -- (0.000mm,7.500mm);
+  \coordinate (-a) at (0.000mm,7.500mm);
+  \draw[gw/normal] (0.000mm,0.000mm) ++(-90.00:2.500mm) arc [start angle=-90.00, end angle=180.00, radius=2.500mm];
+  \draw[gw/normal] (-2.500mm,0.000mm) -- (0.000mm,0.000mm);
+  \draw[gw/normal] (0.000mm,-2.500mm) -- (0.000mm,-7.500mm);
+  \coordinate (-b) at (0.000mm,-7.500mm);
+  \coordinate (-label) at (3.750mm,0.000mm);
+  \coordinate (-tag) at (-3.750mm,0.000mm);
+}}
+
+% VSC valve (converter arm) with half-bridge submodule
+%   IEC 62747 clause 4  voltage-sourced converter (VSC) for HVDC (verify against Figure 2)
+%   IEC 62747 Figure 2  VSC valve / half-bridge submodule (verify)
+%   IEC 60617 05-05-15  IGBT, n-channel, enhancement type (verify)
+%   IEC 60617 05-03-01  semiconductor diode, general
+%   IEC 60617 04-02-01  capacitor, general (verify)
+\tikzset{gw/vsc3/.pic={
+  \draw[gw/normal] (-8.750mm,-10.000mm) -- (8.750mm,-10.000mm) -- (8.750mm,10.000mm) -- (-8.750mm,10.000mm) -- cycle;
+  \draw[gw/normal] (-4.250mm,2.500mm) -- (-4.250mm,5.500mm);
+  \draw[gw/thin] (-4.950mm,2.800mm) -- (-4.950mm,5.200mm);
+  \draw[gw/thin] (-4.950mm,2.800mm) -- (-6.250mm,2.800mm);
+  \draw[gw/thin] (-4.250mm,4.800mm) -- (-2.450mm,6.200mm) -- (-2.450mm,8.000mm);
+  \draw[gw/thin] (-4.250mm,3.200mm) -- (-2.450mm,1.800mm) -- (-2.450mm,0.000mm);
+  \fill[gw/solid] (-2.450mm,1.800mm) -- (-2.963mm,2.769mm) -- (-3.516mm,2.059mm) -- cycle;
+  \draw[gw/thin] (-2.450mm,6.800mm) -- (-0.250mm,6.800mm) -- (-0.250mm,1.200mm) -- (-2.450mm,1.200mm);
+  \fill[gw/solid] (-1.050mm,3.400mm) -- (0.550mm,3.400mm) -- (-0.250mm,4.600mm) -- cycle;
+  \draw[gw/thin] (-1.050mm,4.600mm) -- (0.550mm,4.600mm);
+  \draw[gw/normal] (-4.250mm,-5.500mm) -- (-4.250mm,-2.500mm);
+  \draw[gw/thin] (-4.950mm,-5.200mm) -- (-4.950mm,-2.800mm);
+  \draw[gw/thin] (-4.950mm,-5.200mm) -- (-6.250mm,-5.200mm);
+  \draw[gw/thin] (-4.250mm,-3.200mm) -- (-2.450mm,-1.800mm) -- (-2.450mm,0.000mm);
+  \draw[gw/thin] (-4.250mm,-4.800mm) -- (-2.450mm,-6.200mm) -- (-2.450mm,-8.000mm);
+  \fill[gw/solid] (-2.450mm,-6.200mm) -- (-2.963mm,-5.231mm) -- (-3.516mm,-5.941mm) -- cycle;
+  \draw[gw/thin] (-2.450mm,-1.200mm) -- (-0.250mm,-1.200mm) -- (-0.250mm,-6.800mm) -- (-2.450mm,-6.800mm);
+  \fill[gw/solid] (-1.050mm,-4.600mm) -- (0.550mm,-4.600mm) -- (-0.250mm,-3.400mm) -- cycle;
+  \draw[gw/thin] (-1.050mm,-3.400mm) -- (0.550mm,-3.400mm);
+  \draw[gw/thin] (-2.450mm,8.000mm) -- (4.750mm,8.000mm) -- (4.750mm,0.600mm);
+  \draw[gw/thin] (-2.450mm,-8.000mm) -- (4.750mm,-8.000mm) -- (4.750mm,-0.600mm);
+  \draw[gw/thin] (-2.450mm,0.000mm) -- (-7.500mm,0.000mm);
+  \draw[gw/thin] (-2.450mm,-8.000mm) -- (-7.500mm,-8.000mm);
+  \draw[gw/normal] (3.250mm,0.600mm) -- (6.250mm,0.600mm);
+  \draw[gw/normal] (3.250mm,-0.600mm) -- (6.250mm,-0.600mm);
+  \draw[gw/normal] (0.000mm,10.000mm) -- (0.000mm,12.500mm);
+  \coordinate (-a) at (0.000mm,12.500mm);
+  \draw[gw/normal] (0.000mm,-10.000mm) -- (0.000mm,-12.500mm);
+  \coordinate (-b) at (0.000mm,-12.500mm);
+  \coordinate (-label) at (11.250mm,0.000mm);
+  \coordinate (-tag) at (-11.250mm,0.000mm);
+}}
+
+% Reactor
+%   IEC 60617 04-03-01  inductor / reactor, single-line form (verify)
+\tikzset{gw/rct-r90/.pic={
+  \draw[gw/normal] (0.000mm,0.000mm) -- (7.500mm,0.000mm);
+  \coordinate (-a) at (7.500mm,0.000mm);
+  \draw[gw/normal] (0.000mm,0.000mm) ++(180.00:2.500mm) arc [start angle=180.00, end angle=450.00, radius=2.500mm];
+  \draw[gw/normal] (0.000mm,2.500mm) -- (0.000mm,0.000mm);
+  \draw[gw/normal] (-2.500mm,0.000mm) -- (-7.500mm,0.000mm);
+  \coordinate (-b) at (-7.500mm,0.000mm);
+  \coordinate (-label) at (0.000mm,-3.750mm);
+  \coordinate (-tag) at (0.000mm,3.750mm);
+}}

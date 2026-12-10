@@ -35,9 +35,7 @@ The model has three levels, Figure~\ref{fig:link-overview}:
   \label{fig:link-overview}
 \end{sidewaysfigure}
 
-The data of a calculation fall into the three groups of Table~\ref{tab:data-groups}. A configuration holds no
-operating values. The operating mode of a station is not part of its data either: the sign of the given active
-power decides whether a station works as rectifier or inverter, and for a link which station is the rectifier.
+Table~\ref{tab:data-groups} gives the data groups of a calculation.
 
 \begin{table}[!ht]
   \centering
@@ -49,7 +47,7 @@ power decides whether a station works as rectifier or inverter, and for a link w
     Component data & design values of one component, with its calculation method & once per version in the
       collection of the component type \\
     Configuration & components of a station or a link, topology & as links to the component versions \\
-    Operating point (case) & values that change with the operation, Table~\ref{tab:operating-point} & per
+    Operating point (case) & values that change with the operation (Section~\ref{sec:link-point}) & per
       configuration \\
     \bottomrule
   \end{tabularx}
@@ -57,22 +55,5 @@ power decides whether a station works as rectifier or inverter, and for a link w
   \label{tab:data-groups}
 \end{table}
 
-\begin{table}[!ht]
-  \centering
-  \small
-  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
-    \toprule
-    \textbf{Location} & \textbf{Operating values} \\
-    \midrule
-    one point of the link & active power, at a PCC or at a station DC terminal (Section~\ref{sec:link-point}) \\
-    each PCC & voltage, frequency, reactive power, tap position, auxiliary power \\
-    each converter & cooling water inlet temperature and flow \\
-    rectifier DC terminal & DC voltage pole-to-ground \\
-    DC line & conductor temperature \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Values of an operating point}
-  \label{tab:operating-point}
-\end{table}
 
 \FloatBarrier

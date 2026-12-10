@@ -1,0 +1,99 @@
+\section{Protection}
+\label{sec:protection}
+
+
+\subsection{Overcurrent Protection}
+\label{sec:oc-protection}
+
+The current an IGBT of an MMC sub-module can interrupt is limited. The data
+sheet of the device usually does not give this limit as a single value as the current
+the device turns off safely depends on the voltage it is switched against,
+on the junction temperature, on the gate drive and on the stray inductance
+of the commutation circuit. There is also no sharp physical boundary but the
+probability that the semiconductor is damaged during turn-off increases with the
+interrupted current. The turn-off capability $I_{off}$ is therefore a design value 
+specified by the MMC supplier assuming an acceptable failure probability. After a fault the arm
+current rises fast, so the converter has to detect the overcurrent and
+block all IGBTs before the arm current reaches $I_{off}$~[24].
+
+\subsubsection{Arm current before and after the fault}
+\label{sec:oc-arm-current}
+
+In steady-state operation each arm of the converter carries one third of the
+DC current and one half of the AC phase current as shown in Figure~\ref{fig:oc-fault-current}(a).
+For the worst case scenario, a fault at the instant the arm current is at its
+peak is assumed. From the fault instant $t_f$ on, the current rises with the rate of
+rise $di/dt$ of the fault circuit. For the first few hundred microseconds the
+rise is linear,
+\begin{equation}
+  i_{arm}(t) = \hat{i}_{arm} + \frac{di}{dt} \cdot (t - t_f) ,
+  \qquad t \geq t_f ,
+  \label{eq:oc-rise}
+\end{equation}
+because the inductance of the fault path is constant and the driving voltage
+changes little within that time.
+
+The rate of rise ($di/dt$) depends on the fault location, the converter voltage and the system inductance.
+
+
+\subsubsection{The two current levels}
+\label{sec:oc-levels}
+
+Two current levels bound the design, Figure~\ref{fig:oc-fault-current}(b).
+The upper one is the turn-off capability $I_{off}$ of the IGBT, fixed
+once the semiconductor and its operating conditions are defined,
+Section~\ref{sec:oc-protection}. The lower one is the
+protection setting $I_{prot}$, the arm current at which the overcurrent
+protection detects the fault and issues the blocking command. The
+detection is not followed by the blocking at once. Between the instant the
+arm current crosses $I_{prot}$ and the instant the IGBTs stop conducting
+lies the delay
+\begin{equation}
+  t_d = t_{meas} + t_{det} + t_{trip} + t_{off} ,
+  \label{eq:oc-delay}
+\end{equation}
+the sum of the response time of the current measurement $t_{meas}$, the
+processing time of the detection $t_{det}$ including the sampling interval,
+the distribution of the blocking command to the gate units of all
+sub-modules $t_{trip}$, and the turn-off time of the IGBT itself $t_{off}$.
+During $t_d$ the current continues to rise by Eq.~\eqref{eq:oc-rise}, so the
+IGBTs interrupt a current of
+\begin{equation}
+  i_{blk} = I_{prot} + \frac{di}{dt} \cdot t_d ,
+  \label{eq:oc-blocking-current}
+\end{equation}
+not the current at which the fault was detected. The condition that the
+semiconductors survive the fault is $i_{blk} \leq I_{off}$, that is
+\begin{equation}
+  I_{off} - I_{prot} \geq \left(\frac{di}{dt}\right)_{max} \cdot t_d .
+  \label{eq:oc-margin}
+\end{equation}
+The distance between the two levels is set by the product of the highest
+rate of rise the system can produce and the delay of the protection chain.
+At the same time the setting has to stay above the highest arm current of
+steady state operation and dynamic operation. The setting therefore lies in the window
+\begin{equation}
+  \hat{i}_{arm\_max} < I_{prot} \leq I_{off} - \left(\frac{di}{dt}\right)_{max} \cdot t_d .
+  \label{eq:oc-window}
+\end{equation}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.82\linewidth]{protection/fig/oc_fault_current.pdf}
+  \caption{Arm current before and after a fault}
+  \label{fig:oc-fault-current}
+\end{figure}
+
+For the GFM control, higher converter currents are required compared to the GFL control. 
+With a given semiconductor design, the increased operational current can be achieved either by 
+reducing the current rise $di/dt$ or to reduce the delay $t_d$. 
+
+The reduction of the current rise $di/dt$ can be achieved by increasing the converter reactor inductances. 
+This mitigation comes with the disadvantage of increased high voltage equipment costs and reduced dynamic performance 
+capability. 
+
+The delay time $t_d$ of $350 - 400\,\mu s$ as was communicated by GE Vernova during the meeting 
+on December 8th, 2026 indicates that their design has either high reactor impedances or 
+a high turn-off current setting.
+
+\FloatBarrier

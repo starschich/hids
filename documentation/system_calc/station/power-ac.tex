@@ -8,12 +8,9 @@ With the active power $P_{pcc}$ given at the PCC, the AC side is known from the 
 The AC line carries the power of the whole station; each of the $n_{conv}$ transformers carries the power of its
 converter. From the PCC to the valve terminals of one converter,
 \begin{align}
-  \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{st} \end{bmatrix}
-    &= \underline{M}_{line} \cdot \begin{bmatrix} \underline{U}_{pcc} \\ \underline{I}_{pcc} \end{bmatrix} , &
-  \underline{I}_{1} &= \frac{\underline{I}_{st}}{n_{conv}}
-    - \left( \frac{P_{aux} / n_{conv}}{3 \cdot \underline{U}_{st}} \right)^{*} , \\
-  \begin{bmatrix} \underline{U}_{valve} \\ \underline{I}_{valve} \end{bmatrix}
-    &= \underline{M}_{tr} \cdot \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{1} \end{bmatrix} .
+  \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{st} \end{bmatrix} &= \underline{M}_{line} \cdot \begin{bmatrix} \underline{U}_{pcc} \\ \underline{I}_{pcc} \end{bmatrix} , \\
+  \underline{I}_{1} &= \frac{\underline{I}_{st}}{n_{conv}} + \left( \frac{P_{aux} / n_{conv}}{3 \cdot \underline{U}_{st}} \right)^{*} , \\
+  \begin{bmatrix} \underline{U}_{v} \\ \underline{I}_{v} \end{bmatrix} &= \underline{M}_{tr} \cdot \begin{bmatrix} \underline{U}_{st} \\ \underline{I}_{1} \end{bmatrix} .
 \end{align}
 Without auxiliary power and with one converter, the AC side is the single two-port
 $\underline{M}_{tr} \cdot \underline{M}_{line}$ from the PCC to the valve terminals. The station is calculated
@@ -27,11 +24,11 @@ The converter needs its DC voltage, which depends on the DC current through the 
 iteration on $U_{dpe\_conv}$:
 \begin{enumerate}
   \item start with $U_{dpe\_conv} = U_{dpe}$;
-  \item calculate the chain with $U_{dc} = k \cdot U_{dpe\_conv}$, giving $I_d$;
+  \item calculate the chain with $U_{dpp} = k \cdot U_{dpe\_conv}$, giving $I_d$;
   \item update $U_{dpe\_conv} = U_{dpe} \pm R_{dcr} \cdot I_d$ and repeat from step 2 until the change is below
         $10^{-10}$\,kV.
 \end{enumerate}
 Without a DC reactor one pass is enough. The losses of the converter depend on its DC current
-$I_{dc} = (P_{ac} + P_{loss\_cv}) / U_{dc}$; inside the converter they are found by a fixed-point iteration as
+$I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$; inside the converter they are found by a fixed-point iteration as
 well (Section~\ref{sec:converter-losses}).
 \FloatBarrier

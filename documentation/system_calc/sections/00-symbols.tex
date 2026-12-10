@@ -15,14 +15,15 @@ are underlined. Powers and currents carry the sign of the convention of Section~
   \midrule
   \endhead
   $a$        & Inner modulation index of the converter \\
-  $B$        & Shunt susceptance of the AC line \\
+  $a_{tr}$   & Voltage ratio $U_{v} / U_{line}$ of the transformer, including the tap position \\
   $C$        & Capacitance; $C'$ per unit length of the AC line, $C_{sm}$ of one submodule \\
   $c_p$      & Specific heat capacity of the cooling water \\
-  $e$, $\underline{E}$ & Internal converter voltage (phase) behind the arm reactors; $e_3$ the third harmonic \\
+  $e$, $\underline{E}$ & Converter voltage (phase) behind the arm reactors; $\hat{e}$ its peak, $e_3$ the third
+               harmonic \\
   $E_{on}$, $E_{off}$, $E_{rec}$ & Turn-on, turn-off and reverse-recovery energy per pulse \\
   $f$        & Frequency; $f_r$ rated frequency, $f_{sw}$ average switching frequency of a submodule \\
-  $I$        & Current; $I_d$ DC current of a pole, $I_{arm}$ arm current, $I_C$ rated collector current \\
-  $i_0$      & No-load current of the transformer \\
+  $I$, $i$   & Current; $I_d$ DC current of a pole, $I_{arm}$ arm current, $i_{valve\_u}$, $i_{valve\_l}$ current of
+               the upper and lower arm, $I_C$ rated collector current \\
   $k$        & DC voltage across one converter in multiples of $U_{dpe}$ \\
   $k_3$      & Peak factor of the arm voltage, 1 or $\sqrt{3}/2$ with third harmonic injection \\
   $L$        & Inductance; $L_{arm}$ of one arm reactor \\
@@ -31,7 +32,7 @@ are underlined. Powers and currents carry the sign of the convention of Section~
   $\underline{M}$ & Two-port matrix from the input to the output values in the direction of the calculation;
                $\underline{M}_{line}$ of the AC line, $\underline{M}_{tr}$ of the transformer \\
   $N$        & Submodules per arm \\
-  $n$        & Voltage ratio of the transformer; $n_{conv}$ converters per station, $n_{par}$ modules in parallel,
+  $n$        & Number; $n_{conv}$ converters per station, $n_{par}$ modules in parallel,
                $n_{ins}$ inserted submodules \\
   $P$, $Q$, $\underline{S}$ & Active, reactive and complex power \\
   $P_{cu}$, $P_{fe}$ & Load and no-load losses of the transformer \\
@@ -41,9 +42,10 @@ are underlined. Powers and currents carry the sign of the convention of Section~
                sink to water \\
   $r$        & Slope resistance of the on-state model \\
   $T$        & Temperature; $T_j$ junction, $T_w$ water \\
-  $u_k$      & Short-circuit voltage of the transformer \\
-  $U$        & Voltage; $U_{dpe}$ DC voltage pole-to-ground at the station DC terminal, $U_{dc}$ across the
-               converter, $U_{conv}$ internal converter voltage \\
+  $u_k$      & Leakage reactance of the transformer in per cent \\
+  $U$        & Voltage; $U_{dpe}$ DC voltage pole-to-ground at the station DC terminal, $U_{dpp}$ across the
+               converter, $U_{v}$ at the valve terminals, $U_{conv}$ converter voltage, $u_{valve\_u}$, $u_{valve\_l}$
+               across the valve and $u_{L\_u}$, $u_{L\_l}$ across the arm reactor of the upper and lower arm \\
   $u_{sm}$, $u_c$ & Average and instantaneous capacitor voltage of a submodule \\
   $v_0$      & Threshold voltage of the on-state model \\
   $W$        & Energy stored in the submodule capacitors of an arm; $W_0$ its average \\

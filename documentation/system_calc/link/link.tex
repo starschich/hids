@@ -18,8 +18,8 @@ different ones.
 \subsection{Power Definition Locations}
 \label{sec:link-point}
 
-The operating point of a link holds the values of Table~\ref{tab:operating-point}; the DC voltage $U_{dpe\_rec}$ is
-given at the rectifier DC terminal. The active power is given at exactly one of four points, signed as for a single
+The operating point of a link gives, at each PCC, the voltage, frequency, reactive power, tap position and auxiliary
+power, and the DC voltage $U_{dpe\_rec}$ at the rectifier DC terminal. The active power is given at exactly one of four points, signed as for a single
 station:
 \begin{itemize}
   \item $P_{pcc\_a}$ or $P_{pcc\_b}$ at the PCC of station A or B;
@@ -73,9 +73,9 @@ used.
 
 With the voltage $U_{send}$ pole-to-ground at the sending end (rectifier DC terminal) and the pole current $I_d$,
 \begin{align}
-  U_{recv} &= U_{send} - R_{pole} \cdot I_d , &
+  U_{recv} &= U_{send} - R_{pole} \cdot I_d , \\
   P_{loss\_line} &= R_{pole} \cdot I_d^2 , \\
-  P_{send} &= U_{send} \cdot I_d , &
+  P_{send} &= U_{send} \cdot I_d , \\
   P_{recv} &= U_{recv} \cdot I_d .
 \end{align}
 These powers are per pole and taken as positive in the direction of the power flow. The loading of the line is
@@ -103,7 +103,7 @@ $U_{dpe\_rec}$,
   U_{dpe\_conv\_inv} &= U_{dpe\_inv} - R_{dcr\_inv} \cdot I_d ,
 \end{align}
 with $U_{dpe\_inv}$ the voltage at the inverter DC terminal (line end). The converters see
-$U_{dc} = k \cdot U_{dpe\_conv}$ and carry $|P_{dc\_cv}| = k \cdot U_{dpe\_conv} \cdot I_d$ each.
+$U_{dpp} = k \cdot U_{dpe\_conv}$ and carry $|P_{dc\_cv}| = k \cdot U_{dpe\_conv} \cdot I_d$ each.
 
 \subsection{Load Flow Calculation}
 \label{sec:link-procedures}
@@ -149,10 +149,10 @@ tolerance $10^{-6}$\,MW and at most 50 iterations.
 
 The powers at the DC terminals are the converter DC powers of all converters plus the DC reactor losses of all pole
 conductors, both in the sign convention of Section~\ref{sec:conventions}. The link losses and the efficiency are
-\begin{equation}
-  P_{loss\_link} = -\left( P_{pcc\_rec} + P_{pcc\_inv} \right) , \qquad
-  \eta = \frac{P_{pcc\_inv}}{-P_{pcc\_rec}} .
-\end{equation}
+\begin{align}
+  P_{loss\_link} &= -\left( P_{pcc\_rec} + P_{pcc\_inv} \right) , \\
+  \eta &= \frac{P_{pcc\_inv}}{-P_{pcc\_rec}} .
+\end{align}
 The losses must equal the sum of the station losses of both stations and the losses of the $n_{pc}$ pole conductors;
 a difference above $10^{-3}$\,MW is a warning. The limit warnings of both stations (Section~\ref{sec:station}) are
 collected in the link result.

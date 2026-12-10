@@ -1,45 +1,45 @@
-% Model of the converter transformer as a two-port from the line side (input, port 1) to the valve terminals
-% (output, port 2), station/ac-side.tex: no-load admittance on the line side, ideal ratio with tap, series impedance
-% on the valve side. The auxiliary power is a constant load at the line side, ahead of the two-port. Currents in the
-% direction of the calculation. Hand-made TikZ in the style of the two-port figures of documentation/design.
-\begin{tikzpicture}[x=0.62cm, y=0.62cm, line width=0.8pt,
+% Model of the converter transformer (method simplified): T-model referred to the line side (network winding) and
+% ideal ratio 1 : a_tr to the valve side (converter winding), after ECE 652 Module 06. Physical elements drawn with
+% circuitikz (european symbols): half the series resistance and leakage inductance on each side of the shunt, the
+% iron-loss resistance R_Fe as shunt (main inductance neglected). The auxiliary power is a constant load at the line
+% side, ahead of the two-port. Currents positive towards the AC grid.
+\begin{circuitikz}[x=0.5cm, y=0.55cm, line width=0.8pt, color=atFg,
     every node/.style={inner sep=1.5pt, font=\small},
-    rail/.style={atFg, line width=0.8pt},
-    box/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=1.4cm, minimum height=0.5cm},
-    vbox/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=0.55cm, minimum height=1.05cm},
-    ibox/.style={draw=atFg, fill=atBgSubtle, line width=0.8pt, minimum width=1.3cm, minimum height=2.5cm},
-    term/.style={circle, draw=atFg, fill=atBg, line width=0.8pt, minimum size=4.2pt, inner sep=0pt},
-    dot/.style={circle, fill=atFg, minimum size=3.2pt, inner sep=0pt},
     flow/.style={atFg, -{Triangle[length=2.4mm,width=2.0mm]}, line width=0.8pt},
-    plab/.style={font=\scriptsize, atFgMuted}]
-  % two-port boundary
-  \draw[atFgMuted, dashed, line width=0.5pt, rounded corners=1mm] (5.8,-0.6) rectangle (18.2,4.2);
-  \node[plab, anchor=south west] at (5.8,4.25) {$\underline{M}_{tr}$};
-  \draw[rail] (0,3.4) -- (19,3.4);
-  \draw[rail] (0,0) -- (19,0);
+    group/.style={draw=atFgMuted, dashed, line width=0.6pt, rounded corners=2pt},
+    glab/.style={font=\small, text=atFgMuted},
+    plab/.style={font=\scriptsize, text=atFgMuted}]
+  \ctikzset{bipoles/length=1.0cm}
+  % rails, line side: auxiliary power tap, first half of the series impedance
+  \draw (0,5) to[short, o-*] (1.8,5) -- (4.6,5) to[R, l=$R_t/2$] (7.4,5) to[L, l=$L_t/2$] (10.2,5)
+        to[short, -*] (11.4,5) -- (12.6,5) to[R, l=$R_t/2$] (15.4,5) to[L, l=$L_t/2$] (18.2,5) -- (19.6,5);
+  \draw (0,0) to[short, o-] (1.8,0) -- (11.4,0) to[short, -*] (11.4,0) -- (19.6,0);
+  % shunt: iron-loss resistance
+  \draw (11.4,5) to[R, l=$R_{Fe}$] (11.4,0);
+  % ideal transformer 1 : a_tr
+  \draw (19.6,5) -- (19.6,3.6);  \draw (19.6,0) -- (19.6,1.4);
+  \draw[fill=atFg] (19.35,1.4) rectangle (19.85,3.6);
+  \draw[fill=atFg] (20.15,1.4) rectangle (20.65,3.6);
+  \draw (20.4,3.6) -- (20.4,5) to[short, -o] (23.4,5);
+  \draw (20.4,1.4) -- (20.4,0) to[short, -o] (23.4,0);
+  \node[font=\scriptsize] at (20.0,0.7) {$1 : a_{tr}$};
   % auxiliary power at the line side, ahead of the two-port
-  \node[dot] at (2.6,3.4) {};
-  \draw[flow] (2.6,3.4) -- (2.6,1.6);
-  \node[right] at (2.6,2.0) {$P_{aux}/n_{conv}$};
-  % no-load admittance
-  \draw[rail] (7.6,3.4) -- (7.6,0);
-  \node[vbox] at (7.6,1.7) {$\underline{Y}_0$};
-  \node[dot] at (7.6,3.4) {};  \node[dot] at (7.6,0) {};
-  % ideal transformer
-  \node[ibox] at (11.3,1.7) {};
-  \draw[atFg, line width=0.7pt] (10.85,1.7) circle (0.62);
-  \draw[atFg, line width=0.7pt] (11.75,1.7) circle (0.62);
-  \node[font=\scriptsize] at (11.3,0.25) {$n : 1$};
-  \node[box] at (15.4,3.4) {$\underline{Z}_T$};
-  \node[term] at (0,3.4) {};  \node[term] at (0,0) {};
-  \node[term] at (19,3.4) {}; \node[term] at (19,0) {};
-  % currents in the direction of the calculation
-  \draw[flow] (-1.8,3.4) -- (-0.8,3.4);  \node[above] at (-1.3,3.5) {$\underline{I}_{line}$};
-  \draw[flow] (4.4,3.95) -- (5.4,3.95);  \node[above] at (4.9,4.0) {$\underline{I}_{1}$};
-  \draw[flow] (19.8,3.4) -- (20.8,3.4);  \node[above] at (20.3,3.5) {$\underline{I}_{valve}$};
+  \draw[flow] (1.8,5) -- (1.8,3.2);
+  \node[anchor=north] at (1.8,3.1) {$P_{aux}$};
+  % groups of the formulas
+  \draw[group] (4.2,4.0) rectangle (10.6,6.6);   \node[glab, anchor=north] at (7.4,3.95)  {$\underline{Z}_t$};
+  \draw[group] (12.2,4.0) rectangle (18.6,6.6);  \node[glab, anchor=north] at (15.4,3.95) {$\underline{Z}_t$};
+  \draw[group] (10.3,0.5) rectangle (13.4,3.6);  \node[glab, anchor=west] at (13.5,2.0) {$\underline{Z}_m$};
+  \draw[atFgMuted, dashed, line width=0.5pt, rounded corners=1mm] (3.7,-0.6) rectangle (21.6,7.2);
+  \node[plab, anchor=south west] at (3.7,7.25) {$\underline{M}_{tr}$};
+  % currents positive towards the AC grid
+  \draw[flow] (-0.7,5) -- (-2.2,5);     \node[above] at (-1.45,5.1) {$\underline{I}_{line}$};
+  \draw[flow] (3.4,5.5) -- (2.3,5.5);   \node[above] at (2.85,5.55) {$\underline{I}_{1}$};
+  \draw[flow] (24.8,5) -- (24.1,5) -- (23.6,5); \node[above] at (24.2,5.1) {$\underline{I}_{v}$};
   % voltages
-  \draw[flow] (0,3.0) -- (0,0.4);   \node[left=2pt] at (0,1.7) {$\underline{U}_{line}$};
-  \draw[flow] (19,3.0) -- (19,0.4); \node[right=2pt] at (19,1.7) {$\underline{U}_{valve}$};
-  \node[plab] at (0,-1.1) {port 1, input: line side};
-  \node[plab] at (19,-1.1) {port 2, output: valve terminals};
-\end{tikzpicture}
+  \draw[flow] (0,4.5) -- (0,0.5);       \node[left=2pt]  at (0,2.5)    {$\underline{U}_{line}$};
+  \draw[flow] (23.4,4.5) -- (23.4,0.5); \node[right=2pt] at (23.4,2.5) {$\underline{U}_{v}$};
+  % labels
+  \node[plab] at (0,-1.5)    {port 1, input: line side (network winding)};
+  \node[plab] at (23.4,-1.5) {port 2, output: valve terminals (converter winding)};
+\end{circuitikz}

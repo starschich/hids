@@ -2,11 +2,11 @@
 \label{sec:station-dc-power}
 
 With $P_{dc}$ given at the station DC terminal (all poles), the DC side is known directly:
-\begin{equation}
-  I_d = \frac{|P_{dc}|}{n_{conv} \cdot k \cdot U_{dpe}} , \qquad
-  U_{dpe\_conv} = U_{dpe} \pm R_{dcr} \cdot I_d , \qquad
-  P_{dc\_cv}^{target} = \mp k \cdot U_{dpe\_conv} \cdot I_d ,
-\end{equation}
+\begin{align}
+  I_d &= \frac{|P_{dc}|}{n_{conv} \cdot k \cdot U_{dpe}} , \\
+  U_{dpe\_conv} &= U_{dpe} \pm R_{dcr} \cdot I_d , \\
+  P_{dc\_cv}^{target} &= \mp k \cdot U_{dpe\_conv} \cdot I_d ,
+\end{align}
 upper signs for a rectifier ($P_{dc} < 0$). The PCC power is the root of
 \begin{equation}
   F(P_{pcc}) = P_{dc\_cv}(P_{pcc}) - P_{dc\_cv}^{target} ,

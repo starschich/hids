@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-135 -66.25 293.5 135" width="293.5mm" height="135mm" class="gw" data-symbol="sld-station_results">
+  <title>Station A, station point: rectifier, P at the PCC -1000.0 MW, at the DC terminal -984.6 MW</title>
+  <style>
+.gw path, .gw line, .gw polyline, .gw polygon, .gw circle { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.gw .w-thin   { stroke-width: 0.18; }
+.gw .w-normal { stroke-width: 0.25; }
+.gw .w-thick  { stroke-width: 0.5; }
+.gw .fill     { fill: currentColor; stroke: none; }
+.gw .dash     { stroke-dasharray: 2.5 1; }
+.gw text      { fill: currentColor; font-family: 'ISOCPEUR', 'osifont', 'DIN', Arial, sans-serif; }
+.gw .t-small  { font-size: 1.8px; }
+.gw .t-label  { font-size: 2.5px; }
+.gw .t-title  { font-size: 3.5px; }
+.gw .gw-port  { display: none; }   /* web apps switch this on for wiring */
+.gw .c-voltage { stroke: #1f5fbf; }
+.gw .fill.c-voltage, .gw text.c-voltage { fill: #1f5fbf; stroke: none; }
+.gw .c-current { stroke: #c81e1e; }
+.gw .fill.c-current, .gw text.c-current { fill: #c81e1e; stroke: none; }
+.gw .c-fault { stroke: #dc0000; }
+.gw .fill.c-fault, .gw text.c-fault { fill: #dc0000; stroke: none; }
+</style>
+  <g id="sld-station_results" transform="scale(1,-1)">
+    <polyline class="w-normal" points="-100,0 -115,0"/>
+    <polyline class="w-normal" points="-100,0 -85,0"/>
+    <polyline class="w-normal" points="-42.5,0 -27.5,0"/>
+    <polyline class="w-normal" points="-27.5,0 -12.5,0"/>
+    <polyline class="w-normal" points="12.5,0 57.5,0"/>
+    <polyline class="w-normal" points="57.5,0 57.5,2.5"/>
+    <polyline class="w-normal" points="57.5,0 57.5,-2.5"/>
+    <polyline class="w-normal" points="57.5,42.5 57.5,50"/>
+    <polyline class="w-normal" points="97.5,50 57.5,50"/>
+    <polyline class="w-normal" points="57.5,-42.5 57.5,-50"/>
+    <polyline class="w-normal" points="97.5,-50 57.5,-50"/>
+    <polyline class="w-normal" points="112.5,50 147.5,50"/>
+    <polyline class="w-normal" points="112.5,-50 147.5,-50"/>
+    <circle class="w-normal" cx="-3.75" cy="0" r="5"/>
+    <circle class="w-normal" cx="3.75" cy="0" r="5"/>
+    <polyline class="w-normal" points="-8.75,0 -12.5,0"/>
+    <polyline class="w-normal" points="8.75,0 12.5,0"/>
+    <circle class="fill" cx="-27.5" cy="0" r="0.4"/>
+    <polyline class="w-thick" points="-100,15 -100,-15"/>
+    <polyline class="w-normal" points="-85,0 -80,0"/>
+    <polyline class="w-normal" points="-77.5,0 -72.5,0"/>
+    <polygon class="w-normal" points="-80,-2.5 -80,2.5 -77.5,1 -77.5,-1"/>
+    <polyline class="w-normal" points="-42.5,0 -47.5,0"/>
+    <polyline class="w-normal" points="-50,0 -55,0"/>
+    <polygon class="w-normal" points="-47.5,2.5 -47.5,-2.5 -50,-1 -50,1"/>
+    <circle class="fill" cx="57.5" cy="0" r="0.4"/>
+    <polyline class="w-normal" points="57.5,10 57.5,17.5"/>
+    <path class="w-normal" d="M 57.5 7.5 A 2.5 2.5 0 1 0 55 10"/>
+    <polyline class="w-normal" points="55,10 57.5,10"/>
+    <polyline class="w-normal" points="57.5,7.5 57.5,2.5"/>
+    <polygon class="w-normal" points="48.75,20 66.25,20 66.25,40 48.75,40"/>
+    <polyline class="w-normal" points="53.25,32.5 53.25,35.5"/>
+    <polyline class="w-thin" points="52.55,32.8 52.55,35.2"/>
+    <polyline class="w-thin" points="52.55,32.8 51.25,32.8"/>
+    <polyline class="w-thin" points="53.25,34.8 55.05,36.2 55.05,38"/>
+    <polyline class="w-thin" points="53.25,33.2 55.05,31.8 55.05,30"/>
+    <polygon class="fill" points="55.05,31.8 54.537,32.769 53.984,32.059"/>
+    <polyline class="w-thin" points="55.05,36.8 57.25,36.8 57.25,31.2 55.05,31.2"/>
+    <polygon class="fill" points="56.45,33.4 58.05,33.4 57.25,34.6"/>
+    <polyline class="w-thin" points="56.45,34.6 58.05,34.6"/>
+    <polyline class="w-normal" points="53.25,24.5 53.25,27.5"/>
+    <polyline class="w-thin" points="52.55,24.8 52.55,27.2"/>
+    <polyline class="w-thin" points="52.55,24.8 51.25,24.8"/>
+    <polyline class="w-thin" points="53.25,26.8 55.05,28.2 55.05,30"/>
+    <polyline class="w-thin" points="53.25,25.2 55.05,23.8 55.05,22"/>
+    <polygon class="fill" points="55.05,23.8 54.537,24.769 53.984,24.059"/>
+    <polyline class="w-thin" points="55.05,28.8 57.25,28.8 57.25,23.2 55.05,23.2"/>
+    <polygon class="fill" points="56.45,25.4 58.05,25.4 57.25,26.6"/>
+    <polyline class="w-thin" points="56.45,26.6 58.05,26.6"/>
+    <polyline class="w-thin" points="55.05,38 62.25,38 62.25,30.6"/>
+    <polyline class="w-thin" points="55.05,22 62.25,22 62.25,29.4"/>
+    <polyline class="w-thin" points="55.05,30 50,30"/>
+    <polyline class="w-thin" points="55.05,22 50,22"/>
+    <polyline class="w-normal" points="60.75,30.6 63.75,30.6"/>
+    <polyline class="w-normal" points="60.75,29.4 63.75,29.4"/>
+    <polyline class="w-normal" points="57.5,40 57.5,42.5"/>
+    <polyline class="w-normal" points="57.5,20 57.5,17.5"/>
+    <polyline class="w-normal" points="57.5,-10 57.5,-2.5"/>
+    <path class="w-normal" d="M 57.5 -12.5 A 2.5 2.5 0 1 0 55 -10"/>
+    <polyline class="w-normal" points="55,-10 57.5,-10"/>
+    <polyline class="w-normal" points="57.5,-12.5 57.5,-17.5"/>
+    <polygon class="w-normal" points="48.75,-40 66.25,-40 66.25,-20 48.75,-20"/>
+    <polyline class="w-normal" points="53.25,-27.5 53.25,-24.5"/>
+    <polyline class="w-thin" points="52.55,-27.2 52.55,-24.8"/>
+    <polyline class="w-thin" points="52.55,-27.2 51.25,-27.2"/>
+    <polyline class="w-thin" points="53.25,-25.2 55.05,-23.8 55.05,-22"/>
+    <polyline class="w-thin" points="53.25,-26.8 55.05,-28.2 55.05,-30"/>
+    <polygon class="fill" points="55.05,-28.2 54.537,-27.231 53.984,-27.941"/>
+    <polyline class="w-thin" points="55.05,-23.2 57.25,-23.2 57.25,-28.8 55.05,-28.8"/>
+    <polygon class="fill" points="56.45,-26.6 58.05,-26.6 57.25,-25.4"/>
+    <polyline class="w-thin" points="56.45,-25.4 58.05,-25.4"/>
+    <polyline class="w-normal" points="53.25,-35.5 53.25,-32.5"/>
+    <polyline class="w-thin" points="52.55,-35.2 52.55,-32.8"/>
+    <polyline class="w-thin" points="52.55,-35.2 51.25,-35.2"/>
+    <polyline class="w-thin" points="53.25,-33.2 55.05,-31.8 55.05,-30"/>
+    <polyline class="w-thin" points="53.25,-34.8 55.05,-36.2 55.05,-38"/>
+    <polygon class="fill" points="55.05,-36.2 54.537,-35.231 53.984,-35.941"/>
+    <polyline class="w-thin" points="55.05,-31.2 57.25,-31.2 57.25,-36.8 55.05,-36.8"/>
+    <polygon class="fill" points="56.45,-34.6 58.05,-34.6 57.25,-33.4"/>
+    <polyline class="w-thin" points="56.45,-33.4 58.05,-33.4"/>
+    <polyline class="w-thin" points="55.05,-22 62.25,-22 62.25,-29.4"/>
+    <polyline class="w-thin" points="55.05,-38 62.25,-38 62.25,-30.6"/>
+    <polyline class="w-thin" points="55.05,-30 50,-30"/>
+    <polyline class="w-thin" points="55.05,-38 50,-38"/>
+    <polyline class="w-normal" points="60.75,-29.4 63.75,-29.4"/>
+    <polyline class="w-normal" points="60.75,-30.6 63.75,-30.6"/>
+    <polyline class="w-normal" points="57.5,-20 57.5,-17.5"/>
+    <polyline class="w-normal" points="57.5,-40 57.5,-42.5"/>
+    <polyline class="w-normal" points="105,50 112.5,50"/>
+    <path class="w-normal" d="M 102.5 50 A 2.5 2.5 0 1 0 105 52.5"/>
+    <polyline class="w-normal" points="105,52.5 105,50"/>
+    <polyline class="w-normal" points="102.5,50 97.5,50"/>
+    <polyline class="w-normal" points="105,-50 112.5,-50"/>
+    <path class="w-normal" d="M 102.5 -50 A 2.5 2.5 0 1 0 105 -47.5"/>
+    <polyline class="w-normal" points="105,-47.5 105,-50"/>
+    <polyline class="w-normal" points="102.5,-50 97.5,-50"/>
+    <polyline class="w-normal" points="-72.5,0 -55,0"/>
+    <text class="t-label" x="-117.5" y="-0" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">AC network</text>
+    <text class="t-label" x="150" y="-50" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">DC +</text>
+    <text class="t-label" x="150" y="50" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">DC −</text>
+    <text class="t-label" x="-97.5" y="-20" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">pcc</tspan> = 345.00 kV</text>
+    <text class="t-label" x="-97.5" y="-15" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">pcc</tspan> = -1000.0 MW</text>
+    <text class="t-label" x="-97.5" y="-10" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">Q<tspan baseline-shift="sub" font-size="70%">pcc</tspan> = 0.0 Mvar</text>
+    <text class="t-label" x="-97.5" y="-5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">pcc</tspan> = 1.673 kA</text>
+    <text class="t-label" x="-63.75" y="5" transform="scale(1,-1)" text-anchor="middle" dominant-baseline="hanging">P<tspan baseline-shift="sub" font-size="70%">loss,line</tspan> = 6.304 MW</text>
+    <text class="t-label" x="-30" y="-20" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">station</tspan> = 342.99 kV</text>
+    <text class="t-label" x="-30" y="-15" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">station</tspan> = -993.7 MW</text>
+    <text class="t-label" x="-30" y="-10" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">Q<tspan baseline-shift="sub" font-size="70%">station</tspan> = 15.9 Mvar</text>
+    <text class="t-label" x="-30" y="-5" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">station</tspan> = 1.673 kA</text>
+    <text class="t-label" x="0" y="10" transform="scale(1,-1)" text-anchor="middle" dominant-baseline="hanging">P<tspan baseline-shift="sub" font-size="70%">loss,T</tspan> = 2.284 MW</text>
+    <text class="t-label" x="0" y="15" transform="scale(1,-1)" text-anchor="middle" dominant-baseline="hanging">P<tspan baseline-shift="sub" font-size="70%">aux</tspan> = 500 kW</text>
+    <text class="t-label" x="52.5" y="2.5" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">valve</tspan> = 421.21 kV</text>
+    <text class="t-label" x="52.5" y="7.5" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">valve</tspan> = -990.9 MW</text>
+    <text class="t-label" x="52.5" y="12.5" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">Q<tspan baseline-shift="sub" font-size="70%">valve</tspan> = 146.1 Mvar</text>
+    <text class="t-label" x="52.5" y="17.5" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">valve</tspan> = 1.373 kA</text>
+    <text class="t-label" x="45" y="-25" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">arm,rms</tspan> = 0.800 kA</text>
+    <text class="t-label" x="45" y="-20" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">arm,peak</tspan> = 1.381 kA</text>
+    <text class="t-label" x="45" y="-15" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">arm reactor</tspan> = 12.94 kV</text>
+    <text class="t-label" x="45" y="-10" transform="scale(1,-1)" text-anchor="end" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,arm reactors</tspan> = 0.384 MW</text>
+    <text class="t-label" x="70" y="-35" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">conv,rms</tspan> = 425.06 kV (L-L)</text>
+    <text class="t-label" x="70" y="-30" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">conv,peak</tspan> = 347.06 kV (L-E)</text>
+    <text class="t-label" x="70" y="-25" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">m = 0.868</text>
+    <text class="t-label" x="70" y="-20" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,conv</tspan> = 5.773 MW</text>
+    <text class="t-label" x="60" y="-62.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">dc,conv</tspan> = 400.06 kV</text>
+    <text class="t-label" x="60" y="-57.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">dc,conv</tspan> = -984.8 MW</text>
+    <text class="t-label" x="60" y="-52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">dc</tspan> = 1.2308 kA</text>
+    <text class="t-label" x="60" y="52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">−U<tspan baseline-shift="sub" font-size="70%">dc,conv</tspan> = -400.06 kV</text>
+    <text class="t-label" x="105" y="-45" transform="scale(1,-1)" text-anchor="middle" dominant-baseline="hanging">P<tspan baseline-shift="sub" font-size="70%">loss,DCR</tspan> = 0.151 MW (2 poles)</text>
+    <text class="t-label" x="115" y="-62.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">dc</tspan> = 400.00 kV</text>
+    <text class="t-label" x="115" y="-57.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">dc</tspan> = -984.6 MW</text>
+    <text class="t-label" x="115" y="-52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">d</tspan> = 1.2308 kA</text>
+    <text class="t-label" x="115" y="52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">−U<tspan baseline-shift="sub" font-size="70%">dc</tspan> = -400.00 kV</text>
+    <text class="t-label" x="-115" y="55" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">Station: rectifier</text>
+    <text class="t-label" x="-115" y="60" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,station</tspan> = 15.397 MW</text>
+    <text class="t-label" x="-115" y="65" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">efficiency = 98.460 %</text>
+  </g>
+</svg>

@@ -18,7 +18,8 @@ from example_data import STATION_POINT, arm_reactor, converter, cs, num, st, sta
 
 res = st.calculate(station, **STATION_POINT).result
 c = res.station.converter
-inp = cs.input(u_valve_kv=c.u_valve_kv, q_ac_mvar=c.q_ac_mvar, u_dc_kv=c.u_dc_kv, p_ac_mw=c.p_ac_mw)
+inp = cs.input(u_valve_kv=c.u_valve_kv, delta_valve_deg=c.delta_valve_deg, i_valve_ka=c.i_ac_ka,
+               delta_i_valve_deg=c.delta_i_valve_deg, u_dc_kv=c.u_dc_kv)      # U_v, I_v of the station
 
 rows = [f"  {r['part']} & {num(r['mw'], 3)} & {'' if r['pct'] is None else num(r['pct'], 3)} \\\\"
         for r in cs.losses(converter, arm_reactor, inp)]
@@ -45,11 +46,11 @@ write(HERE / "converter_values.tex",
 w = cs.waveforms(converter, arm_reactor, inp, samples=360)
 ang = [r["angle_deg"] for r in w]
 fig, ax = plt.subplots(1, 3, figsize=(12, 3.4))
-ax[0].plot(ang, [r["u_upper_kv"] for r in w], label="upper arm")
-ax[0].plot(ang, [r["u_lower_kv"] for r in w], label="lower arm")
-ax[0].set(title="arm voltage [kV]")
-ax[1].plot(ang, [r["i_upper_ka"] for r in w], label="upper arm")
-ax[1].plot(ang, [r["i_lower_ka"] for r in w], label="lower arm")
+ax[0].plot(ang, [r["u_upper_kv"] for r in w], label="$u_{valve\\_u}$")
+ax[0].plot(ang, [r["u_lower_kv"] for r in w], label="$u_{valve\\_l}$")
+ax[0].set(title="valve voltage [kV]")
+ax[1].plot(ang, [-r["i_upper_ka"] for r in w], label="$i_{valve\\_u}$")      # direction of Figure converter-setup:
+ax[1].plot(ang, [-r["i_lower_ka"] for r in w], label="$i_{valve\\_l}$")      # from DC + towards DC - (code: towards DC +)
 ax[1].set(title="arm current [kA]")
 ax[2].plot(ang, [r["u_c_upper_kv"] for r in w], label="upper arm")
 ax[2].plot(ang, [r["u_c_lower_kv"] for r in w], label="lower arm")
