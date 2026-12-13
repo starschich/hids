@@ -1,5 +1,6 @@
 % Iteration of the converter calculation (hvdc_lf components/converter/calc.py: calculate, _iterate, calculate_dc).
-% Inner loop: losses and DC current (fixed point on P_loss_cv). Outer loop, dashed: P_dc or I_d given (P_ac iterated).
+% Inner loop: DC current, arm waveforms with the capacitor ripple, losses and junction temperatures (fixed point on
+% P_loss_cv and T_j; hvdc_lf 0.55.0, method detailed). Outer loop, dashed: P_dc or I_d given (P_ac iterated).
 % Hand-made TikZ.
 \begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\footnotesize, node distance=4.5mm and 6mm,
     box/.style={draw=black!60, rounded corners=0.8mm, minimum width=5.6cm, minimum height=0.85cm, align=center,
@@ -14,19 +15,25 @@
   \node[box, below=of in] (e) {$\underline{E} = \underline{U}_{v} + \mathrm{j} \cdot X \cdot \underline{I}_{v}$,
                                \quad $m$\\[0.5mm]
                                $P_{ac} + \mathrm{j} \cdot Q_{ac} = 3 \cdot \underline{U}_{v} \cdot \underline{I}_{v}^{*}$};
-  \node[box, below=of e] (start) {start: $P_{loss\_cv} = 0$};
+  \node[box, below=of e] (start) {start: $P_{loss\_cv} = 0$, semiconductor data at $t_{j\_c}$};
   \node[box, below=of start] (id) {$I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$};
   \node[box, below=of id] (arm) {arm currents and valve voltages over one period\\[0.5mm]
-                                 losses $P_{loss\_cv}(I_{d})$ of the loss model};
-  \node[test, below=of arm] (conv) {change of $P_{loss\_cv}$\\$< 10^{-12} \cdot \max(1, |P_{ac}|)$?};
+                                 capacitor voltages $u_c(t)$ (ripple, with $C_{sm}$)};
+  \node[box, below=of arm] (loss) {losses $P_{loss\_cv}(I_{d}, u_c, T_j)$ of the loss model};
+  \node[box, below=of loss] (tj) {junction temperatures $T_j$ of the dies\\[0.5mm]
+                                  (thermal model, second data set)};
+  \node[test, below=of tj] (conv) {change of $P_{loss\_cv}$ $< 10^{-12} \cdot \max(1, |P_{ac}|)$\\
+                                    and of $T_j$ $< 10^{-6}$\,K?};
   \node[box, below=of conv] (dc) {$P_{dc} = P_{ac} + P_{loss\_cv}$, \quad $I_{d} = P_{dc} / U_{dpp}$\\[0.5mm]
-                                  capacitor ripple, junction temperatures, limits};
+                                  limit checks of the converged point};
   \node[io, below=of dc] (out) {Result of the converter};
   \draw[flow] (in) -- (e);
   \draw[flow] (e) -- (start);
   \draw[flow] (start) -- (id);
   \draw[flow] (id) -- (arm);
-  \draw[flow] (arm) -- (conv);
+  \draw[flow] (arm) -- (loss);
+  \draw[flow] (loss) -- (tj);
+  \draw[flow] (tj) -- (conv);
   \draw[flow] (conv) -- node[right, note] {yes} (dc);
   \draw[flow] (conv.west) -- ++(-0.9, 0) node[above, note, pos=0.4] {no} |- (id.west);
   \draw[flow] (dc) -- (out);
@@ -36,7 +43,7 @@
   \node[dcbox, right=14mm of e] (pac) {start: $P_{ac} = P_{dc\_given}$};
   \node[dcbox, right=14mm of id] (iv) {$\underline{I}_{v} = \left( (P_{ac} + \mathrm{j} \cdot Q_{ac}) /
                                        (3 \cdot \underline{U}_{v}) \right)^{*}$};
-  \node[dcbox, right=14mm of arm] (upd) {$P_{ac} = P_{dc\_given} - P_{loss\_cv}$};
+  \node[dcbox, right=14mm of tj] (upd) {$P_{ac} = P_{dc\_given} - P_{loss\_cv}$};
   \node[test, densely dashed, right=8mm of dc] (convD) {change of $P_{dc}$\\$< 10^{-10} \cdot \max(1, |P_{dc}|)$?};
   \draw[flow, densely dashed] (inD) -- (pac);
   \draw[flow, densely dashed] (pac) -- (iv);

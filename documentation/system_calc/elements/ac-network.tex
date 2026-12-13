@@ -1,7 +1,9 @@
 \subsection{AC Network}
 \label{sec:el-ac-network}
 
-The AC network takes the operating point at the PCC and gives the reference phasors of the station. Table~\ref{tab:acnet-in} lists the inputs, Table~\ref{tab:acnet-out} the outputs and Table~\ref{tab:acnet-par} the component parameters of the AC network.
+The AC network takes the operating point at the PCC and gives the reference phasors of the station. Table~\ref{tab:acnet-in} lists the inputs and Table~\ref{tab:acnet-out} the outputs of the AC network. The calculation
+needs no component parameters; the data of the AC network component are described in
+Section~\ref{sec:model-components}, Table~\ref{tab:acnet-par}.
 
 \begin{table}[!ht]
   \centering
@@ -39,22 +41,6 @@ The AC network takes the operating point at the PCC and gives the reference phas
   \label{tab:acnet-out}
 \end{table}
 
-\begin{table}[!ht]
-  \centering
-  \small
-  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
-    \toprule
-    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
-      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
-    \midrule
-    $U_n$ & nominal voltage at the PCC, line to line & kV & \texttt{u\_n\_kv} \\
-    $f_n$ & nominal frequency & Hz & \texttt{f\_hz} \\
-    $U_{min}$, $U_{max}$ & permitted PCC voltage band; a voltage outside it is a warning & pu & \texttt{u\_min\_pu}, \texttt{u\_max\_pu} \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Component parameters of the AC network calculation}
-  \label{tab:acnet-par}
-\end{table}
 
 \FloatBarrier
 

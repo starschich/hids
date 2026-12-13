@@ -142,7 +142,7 @@
     <text class="t-label" x="70" y="-35" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">conv,rms</tspan> = 425.06 kV (L-L)</text>
     <text class="t-label" x="70" y="-30" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">conv,peak</tspan> = 347.06 kV (L-E)</text>
     <text class="t-label" x="70" y="-25" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">m = 0.868</text>
-    <text class="t-label" x="70" y="-20" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,conv</tspan> = 5.773 MW</text>
+    <text class="t-label" x="70" y="-20" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,conv</tspan> = 5.761 MW</text>
     <text class="t-label" x="60" y="-62.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">U<tspan baseline-shift="sub" font-size="70%">dc,conv</tspan> = 400.06 kV</text>
     <text class="t-label" x="60" y="-57.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">dc,conv</tspan> = -984.8 MW</text>
     <text class="t-label" x="60" y="-52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">dc</tspan> = 1.2308 kA</text>
@@ -153,7 +153,7 @@
     <text class="t-label" x="115" y="-52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">I<tspan baseline-shift="sub" font-size="70%">d</tspan> = 1.2308 kA</text>
     <text class="t-label" x="115" y="52.5" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">−U<tspan baseline-shift="sub" font-size="70%">dc</tspan> = -400.00 kV</text>
     <text class="t-label" x="-115" y="55" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">Station: rectifier</text>
-    <text class="t-label" x="-115" y="60" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,station</tspan> = 15.397 MW</text>
-    <text class="t-label" x="-115" y="65" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">efficiency = 98.460 %</text>
+    <text class="t-label" x="-115" y="60" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">P<tspan baseline-shift="sub" font-size="70%">loss,station</tspan> = 15.384 MW</text>
+    <text class="t-label" x="-115" y="65" transform="scale(1,-1)" text-anchor="start" dominant-baseline="central">efficiency = 98.462 %</text>
   </g>
 </svg>

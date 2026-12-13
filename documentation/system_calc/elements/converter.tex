@@ -49,6 +49,8 @@ Table~\ref{tab:cv-in} lists the inputs, Table~\ref{tab:cv-out} the outputs and T
     $a$ & inner modulation index & -- & \texttt{a\_inner} \\
     $W$, $\Delta W$ & stored energy of the six arms and energy variation of one arm ($C_{sm}$ given) & MJ & \texttt{w\_stored\_mj}, \texttt{dw\_arm\_mj} \\
     $u_{c\_min}$, $u_{c\_max}$ & lowest and highest submodule capacitor voltage ($C_{sm}$ given) & kV & \texttt{u\_sm\_min\_kv}, \texttt{u\_sm\_max\_kv} \\
+    -- & steps of the iteration of losses, capacitor ripple and junction temperatures (\texttt{detailed}) & -- &
+      \texttt{iterations} \\
     -- & exceeded limits, as warnings & -- & \texttt{limit\_violations} \\
     \bottomrule
   \end{tabularx}
@@ -408,14 +410,22 @@ The conduction losses of an arm are the mean over the period of
   n_{ins}(t) \cdot p_{ins}\!\left( i_{arm}(t) \right) + \left( N - n_{ins}(t) \right) \cdot p_{byp}\!\left( i_{arm}(t) \right) ,
 \end{equation}
 with $p_{ins}$ and $p_{byp}$ the conduction losses of the conducting device of the inserted and of the bypassed
-position, Table~\ref{tab:switch-positions}. The switching losses scale the datasheet energies
-linearly with the submodule voltage and the current:
+position, Table~\ref{tab:switch-positions}, and the inserted submodules
 \begin{equation}
-  P_{sw\_arm} = N \cdot f_{sw} \cdot \left( E_{on} + E_{off} + E_{rec} \right) \cdot \frac{u_{sm}}{U_{sw\_ref}}
-                \cdot \frac{\overline{|i_{arm}|}}{I_{sw\_ref}} ,
+  n_{ins}(t) = \frac{u_{arm}(t)}{u_c(t)} ,
 \end{equation}
-with $f_{sw}$ the average switching frequency of a submodule and $\overline{|i_{arm}|}$ the mean of the absolute arm
-current. The number of modules in parallel $n_{par}$ affects the losses as follows:
+bounded by 0 and $N$, with $u_c(t)$ the capacitor voltage of the arm (Section~\ref{sec:converter-capacitors}; the
+average $u_{sm}$ without a given capacitance). The switching losses scale the datasheet energies linearly with the
+capacitor voltage and the current:
+\begin{equation}
+  P_{sw\_arm} = \frac{N \cdot f_{sw} \cdot \left( E_{on} + E_{off} + E_{rec} \right)}{U_{sw\_ref} \cdot I_{sw\_ref}}
+                \cdot \overline{u_c \cdot |i_{arm}|} ,
+\end{equation}
+with $f_{sw}$ the average switching frequency of a submodule and $\overline{u_c \cdot |i_{arm}|}$ the mean over the
+period. $E_{on}$ and $E_{off}$ are those of the switching IGBT, $E_{rec}$ that of the recovering diode: T2 and D1
+with charging current, T1 and D2 with discharging current. The on-state model and the switching energies of each die
+are taken at its junction temperature when the semiconductor has a second data set
+(Section~\ref{sec:semiconductor}); otherwise at the junction temperature of the data. The number of modules in parallel $n_{par}$ affects the losses as follows:
 \begin{itemize}
   \item each switching event at a switch position is shared by its $n_{par}$ modules, so $P_{sw\_arm}$ does not
         depend on $n_{par}$;
@@ -429,34 +439,6 @@ The converter losses are
                  + 6 \cdot R_{arm} \cdot I_{arm\_rms}^2 .
 \end{equation}
 The upper and lower arms of a phase have the same losses; the three phases are equal.
-
-\subsubsection{Loss iteration}
-
-The arm currents contain $I_{d} / 3$, and $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$ depends on the losses. The
-losses are found by a fixed-point iteration on $P_{loss\_cv}$, starting from zero, until the change is below
-$10^{-12} \cdot \max(1, |P_{ac}|)$. Figure~\ref{fig:converter-iteration} shows the steps:
-\begin{enumerate}
-  \item the converter voltage $\underline{E}$, the modulation index and the power $P_{ac} + \mathrm{j} \cdot Q_{ac}$
-        follow directly from $\underline{U}_{v}$ and $\underline{I}_{v}$; they do not depend on the losses;
-  \item with $P_{loss\_cv} = 0$ the DC current is $I_{d} = P_{ac} / U_{dpp}$;
-  \item the arm currents and valve voltages over one period give the losses of the loss model at this $I_d$;
-  \item the DC current is corrected with these losses, $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$, and steps 3 and
-        4 are repeated until the losses no longer change;
-  \item $P_{dc}$, the capacitor ripple, the junction temperatures and the limit checks are calculated at the final
-        $I_d$.
-\end{enumerate}
-With $P_{dc}$ or $I_d$ given instead of $\underline{I}_{v}$ (Section~\ref{sec:converter-dc-side}), an outer loop,
-dashed in Figure~\ref{fig:converter-iteration}, starts from $P_{ac} = P_{dc\_given}$, calculates the valve current
-of $P_{ac} + \mathrm{j} \cdot Q_{ac}$, runs the inner loop and corrects $P_{ac} = P_{dc\_given} - P_{loss\_cv}$
-until $P_{dc}$ changes by less than $10^{-10} \cdot \max(1, |P_{dc}|)$.
-
-\begin{figure}[!ht]
-  \centering
-  \input{elements/fig/converter_iteration}
-  \caption{Iteration of the converter calculation: inner loop on the losses and the DC current; outer loop
-           (dashed) with the DC power or the DC current given}
-  \label{fig:converter-iteration}
-\end{figure}
 
 \label{sec:converter-capacitors}
 
@@ -481,7 +463,8 @@ The result gives
   \item the lowest and the highest capacitor voltage;
   \item the ripple in per cent of $u_{sm}$.
 \end{itemize}
-The ripple does not change $P$ and $Q$ of the load flow. A capacitance so small that $W(t) \le 0$ is rejected.
+The ripple does not change $P_{ac}$ and $Q_{ac}$; it changes the losses through the inserted submodules and the
+switching energies (Section~\ref{sec:converter-iteration}). A capacitance so small that $W(t) \le 0$ is rejected.
 
 \subsubsection{Inner modulation index}
 
@@ -493,4 +476,59 @@ with $u_c = u_{sm}$ when no capacitance is given, $a = U_{arm\_max} / (N \cdot u
 $\min_t \left( N \cdot u_c(t) - u_{arm}(t) \right)$ is the voltage reserve of the arm; $a > 1$ is a warning. The
 capacitor ripple shifts $a$ in either direction: $a$ rises if the capacitors of an arm are below average when the
 arm voltage is highest and falls if they are above average, depending on the operating point.
+\subsubsection{Iteration of losses, capacitor ripple and junction temperatures}
+\label{sec:converter-iteration}
+
+The arm currents contain $I_{d} / 3$, and $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$ depends on the losses. In the
+detailed loss model the losses depend in addition on quantities that themselves follow from the losses and the arm
+currents:
+\begin{itemize}
+  \item the capacitor voltages $u_c(t)$ (Section~\ref{sec:converter-capacitors}): they set the inserted submodules
+        and scale the switching energies;
+  \item the junction temperatures $T_j$ of the dies (Section~\ref{sec:junction}): with a second data set of the
+        semiconductor, the on-state model and the switching energies of each die are taken at its mean junction
+        temperature.
+\end{itemize}
+The DC current, the capacitor voltages, the losses and the junction temperatures are therefore found together, in one
+fixed-point iteration, Figure~\ref{fig:converter-iteration}:
+\begin{enumerate}
+  \item the converter voltage $\underline{E}$, the modulation index and the power $P_{ac} + \mathrm{j} \cdot Q_{ac}$
+        follow directly from $\underline{U}_{v}$ and $\underline{I}_{v}$; they do not depend on the losses;
+  \item the iteration starts with $P_{loss\_cv} = 0$ and the semiconductor data at their junction temperature
+        $t_{j\_c}$;
+  \item the DC current is $I_{d} = (P_{ac} + P_{loss\_cv}) / U_{dpp}$;
+  \item the arm currents and valve voltages over one period give the capacitor voltages $u_c(t)$, with $C_{sm}$
+        given;
+  \item the losses follow from the loss model with $u_c(t)$ and the semiconductor data at the junction temperatures
+        of the previous step;
+  \item the junction temperatures of all dies of both arms follow from these losses, with the thermal data and a
+        second data set;
+  \item steps 3 to 6 are repeated until the losses change by less than $10^{-12} \cdot \max(1, |P_{ac}|)$ and the
+        junction temperatures by less than $10^{-6}$\,K;
+  \item $P_{dc}$ and the results are taken at the converged point.
+\end{enumerate}
+The limit checks are evaluated on the converged point:
+\begin{itemize}
+  \item modulation index and arm voltage (Section~\ref{sec:converter-limits});
+  \item inner modulation index (Section~\ref{sec:converter-capacitors});
+  \item blocking voltage $V_{CES}$, collector current $I_C$ and junction temperature $T_{jop}$
+        (Section~\ref{sec:thermal}).
+\end{itemize}
+A limit does not change the losses; an exceeded limit is a warning of the result. Without a capacitance the capacitor
+voltage is the average $u_{sm}$; without a second data set or without the thermal data the semiconductor data stay at
+$t_{j\_c}$, and the loop reduces to the losses and the DC current. The loss model \texttt{percent\_losses} iterates
+only the arm reactor losses with the DC current.
+
+With $P_{dc}$ or $I_d$ given instead of $\underline{I}_{v}$ (Section~\ref{sec:converter-dc-side}), an outer loop,
+dashed in Figure~\ref{fig:converter-iteration}, starts from $P_{ac} = P_{dc\_given}$, calculates the valve current
+of $P_{ac} + \mathrm{j} \cdot Q_{ac}$, runs the inner loop and corrects $P_{ac} = P_{dc\_given} - P_{loss\_cv}$
+until $P_{dc}$ changes by less than $10^{-10} \cdot \max(1, |P_{dc}|)$.
+
+\begin{figure}[!ht]
+  \centering
+  \input{elements/fig/converter_iteration}
+  \caption{Iteration of the converter calculation: inner loop on the DC current, the capacitor voltages, the losses
+           and the junction temperatures; outer loop (dashed) with the DC power or the DC current given}
+  \label{fig:converter-iteration}
+\end{figure}
 \FloatBarrier

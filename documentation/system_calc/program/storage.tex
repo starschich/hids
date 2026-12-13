@@ -1,6 +1,26 @@
 \subsection{Storage}
 \label{sec:model-storage}
 
+Table~\ref{tab:data-groups} gives the data groups of a calculation and how they are stored.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Group} & \textbf{Content} & \textbf{Stored} \\
+    \midrule
+    Component data & design values of one component, with its calculation method & once per version in the
+      collection of the component type \\
+    Configuration & components of a station or a link, topology & as links to the component versions \\
+    Operating point (case) & values that change with the operation (Section~\ref{sec:link-point}) & per
+      configuration \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Data groups of a calculation}
+  \label{tab:data-groups}
+\end{table}
+
 The data are stored in MongoDB, Table~\ref{tab:collections}. The documents are linked to each other by identifier
 and version:
 \begin{itemize}

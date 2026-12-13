@@ -66,6 +66,9 @@ Table~\ref{tab:sc-in} lists the inputs, Table~\ref{tab:sc-out} the outputs and T
     $R_{th\_cs}$ & thermal resistance case to heat sink (semiconductor) & K/kW & \texttt{r\_th\_cs\_k\_per\_kw} \\
     $r_i$, $\tau_i$ & Foster model junction to case (semiconductor) & --, s & \texttt{zth\_r\_pu}, \texttt{zth\_tau\_s} \\
     $T_{jop}$ & highest operating junction temperature (semiconductor) & $^{\circ}$C & \texttt{t\_jop\_max\_c} \\
+    $t_{j\_c}$, $t_{j2\_c}$ & junction temperatures of the first and the optional second data set; the second set
+      repeats $v_0$, $r$, $E_{on}$, $E_{off}$, $E_{rec}$ (semiconductor) & $^{\circ}$C & \texttt{t\_j\_c},
+      \texttt{t\_j2\_c}, \texttt{v0\_igbt2\_v} \ldots \\
     $n_{par}$ & modules in parallel at a switch position (converter) & -- & \texttt{n\_parallel} \\
     $f_{sw}$ & average switching frequency of a submodule (converter) & Hz & \texttt{f\_sw\_hz} \\
     $R_{th\_hw\_ref}$ & thermal resistance heat sink to water per module at $Q_{ref}$ (converter) & K/kW & \texttt{r\_th\_hw\_k\_per\_kw} \\
@@ -257,7 +260,15 @@ Its mean over the period is $T_{case} + R_{th\_jc} \cdot \overline{p}$. The two 
 5.8\,ms) set the ripple over the 16.7\,ms period at 60\,Hz; the long ones (60\,ms, 351\,ms) mainly add to the mean.
 A junction temperature above $T_{jop}$ is a warning.
 
-The model holds the loss data at the junction temperature of the semiconductor data (125\,$^{\circ}$C); the
-dependence of the losses on the calculated junction temperature is not iterated. $R_{th\_jc}$ is a maximum value of
+With a second data set at the junction temperature $t_{j2\_c}$, the on-state model and the switching energies of
+each die are interpolated linearly at its mean junction temperature $\overline{T_j}$, e.g.\ for the threshold
+voltage
+\begin{equation}
+  v_0(\overline{T_j}) = v_0(t_{j\_c}) + \frac{\overline{T_j} - t_{j\_c}}{t_{j2\_c} - t_{j\_c}} \cdot
+                         \left( v_0(t_{j2\_c}) - v_0(t_{j\_c}) \right) ,
+\end{equation}
+and the losses and the junction temperatures are iterated together (Section~\ref{sec:converter-iteration}).
+Without a second data set the loss data stay at the junction temperature of the data, 125\,$^{\circ}$C for the
+example module; its data at a second junction temperature are not yet entered. $R_{th\_jc}$ is a maximum value of
 the datasheet, so the junction temperatures are upper values for the given losses.
 \FloatBarrier

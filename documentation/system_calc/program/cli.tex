@@ -1,11 +1,4 @@
-% =============================================================
-%  Chapter -- Command-Line Tool
-%  The command hvdc-lf (src/hvdc_lf/cli.py): database selection, the
-%  commands (Table cli-commands) and the run of stored cases.
-%  Sources: [1] hvdc_lf, src/hvdc_lf/cli.py, services/studies.py,
-%  pyproject.toml (entry point), docs/migrate.md.
-% =============================================================
-\section{Command-Line Tool}
+\subsection{Command-Line Tool}
 \label{sec:cli}
 
 The command-line tool \texttt{hvdc-lf} is the module \texttt{src/hvdc\_lf/cli.py}, installed with the package as the
@@ -21,7 +14,7 @@ database across the layers of Section~\ref{sec:model-layers}:
 The calculations of this report are the same whether a case is calculated in a notebook or with the command-line
 tool.
 
-\subsection{Database}
+\subsubsection{Database}
 
 The tool uses the database of the settings file \texttt{hvdc-lf.toml}, as the services and the notebooks do. Three
 options change it for one call:
@@ -32,7 +25,7 @@ options change it for one call:
 \end{itemize}
 The command \texttt{hvdc-lf settings} shows which database is used and where the setting comes from.
 
-\subsection{Commands}
+\subsubsection{Commands}
 
 Table~\ref{tab:cli-commands} lists the commands, grouped by their task.
 
@@ -74,7 +67,7 @@ Table~\ref{tab:cli-commands} lists the commands, grouped by their task.
   \label{tab:cli-commands}
 \end{table}
 
-\subsection{Run of Stored Cases}
+\subsubsection{Run of Stored Cases}
 
 \texttt{hvdc-lf run -{}-config <name>} finds the configuration (latest version unless \texttt{-{}-version} is given) and
 calls \texttt{run\_all}, Figure~\ref{fig:run-sequence}. For each stored case of the configuration, \texttt{run\_case}

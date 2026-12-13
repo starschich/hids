@@ -1,0 +1,38 @@
+\subsection{Levels of the Model}
+\label{sec:model-levels}
+
+The calculation model has three levels as shown in Figure~\ref{fig:link-overview}:
+\begin{itemize}
+  \item \textbf{Component.} Each element of the model is a component with its own data and
+        calculation methods. Following components are used:
+        \begin{itemize}
+          \item AC network;
+          \item AC line;
+          \item Converter transformer;
+          \item Converter, with its arm reactors and its semiconductor;
+          \item DC reactor;
+          \item DC line.
+        \end{itemize}
+
+  \item \textbf{Station.} A station configuration (\texttt{StationConfiguration}) names the components of one
+        station from the PCC to the station DC terminal and its topology, together with the AC network it is
+        connected to. The AC network is the boundary of the station at the PCC, not a part of it
+        (Figure~\ref{fig:link-overview}). The station is calculated in a chain from the PCC to the station DC
+        terminal (Section~\ref{sec:station}).
+  \item \textbf{Link.} A link configuration (\texttt{LinkConfiguration}) names station A, station B and the DC line
+        between their DC terminals, with the topology and the return path (Section~\ref{sec:link}). The two stations
+        may use the same components or different ones.
+\end{itemize}
+
+\begin{sidewaysfigure}
+  \centering
+  \resizebox{\linewidth}{!}{\input{calculation/fig/link_modules}}
+  \caption{Point-to-point link in the load flow model with the component, station and link levels; the AC networks
+           belong to the AC grids beyond the PCCs; below each element its calculation module in \texttt{components/}
+           and its data model}
+  \label{fig:link-overview}
+\end{sidewaysfigure}
+
+
+
+\FloatBarrier

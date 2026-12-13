@@ -1,14 +1,27 @@
-\subsection{Sign Convention and Units}
+\subsection{Sign Convention and Operating Range}
 \label{sec:conventions}
+\label{sec:operating-range}
 
-Active power, reactive power and current are positive in the direction towards the AC grid, at every port of a
-station and on the AC and the DC side alike:
+For the power flow calculation, the generator sign convention is used, which means the values are positive in the direction towards the AC grid, at every port of a
+station and on the AC and the DC side alike. A station operates in all four quadrants of the $PQ$ plane at the PCC,
+Figure~\ref{fig:operating-range}:
 \begin{itemize}
-  \item a rectifier has $P < 0$ at its PCC and at its DC terminal, an inverter $P > 0$ at both;
-  \item $Q > 0$ is reactive power supplied by the station to the AC grid;
-  \item losses are positive: the loss of an element is the power at its grid-side port minus the power at its other
-        port, both in this convention, e.g.\ $P_{loss\_cv} = P_{dc} - P_{ac}$ for the converter.
+  \item $P < 0$: the station takes active power from the AC grid and works as rectifier;
+  \item $P > 0$: the station delivers active power to the AC grid and works as inverter;
+  \item $Q > 0$: the station injects reactive power into the AC grid;
+  \item $Q < 0$: the station absorbs reactive power from the AC grid.
 \end{itemize}
+
+
+\begin{figure}[!ht]
+  \centering
+  \input{calculation/fig/operating_range}
+  \caption{Operating range of a station in the $PQ$ plane at the PCC; $P$ and $Q$ positive towards the AC grid}
+  \label{fig:operating-range}
+\end{figure}
+
+\subsection{Units}
+\label{sec:operating-range}
 
 The units are metric, Table~\ref{tab:units}. With these units
 \begin{itemize}

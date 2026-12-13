@@ -1,0 +1,35 @@
+% =============================================================
+%  Chapter -- Program Set-up
+%  How the calculations of this report are set up as the Python package
+%  hvdc_lf; one file per subsection:
+%    components.tex   calculation modules (Tables component-package, presets)
+%    layers.tex       software layers, run of stored cases (Table layers;
+%                     Figures layers, run-sequence)
+%    setup.tex        set-up of a link, services and notebooks
+%                     (Tables setup-steps, notebooks)
+%    storage.tex      data groups and storage in MongoDB (Tables data-groups,
+%                     collections)
+%    cli.tex          command-line tool hvdc-lf (Table cli-commands)
+%  Figures, hand-made TikZ after hvdc-loadflow/docs/architecture.html:
+%    fig/layers.tex        View 2
+%    fig/run_sequence.tex  View 3
+%  Sources: [1] hvdc_lf, src/hvdc_lf (components, station, link, services,
+%  db, cli.py), examples/*.ipynb.
+% =============================================================
+\section{Program Set-up}
+\label{sec:program}
+
+The calculations of this report are implemented in the Python package \texttt{hvdc\_lf}~[1]. This chapter describes
+how the package is set up: the calculation modules, the software layers, the set-up of a link with the services and
+notebooks, the storage of the data and the command-line tool.
+
+The operating mode is not part of the station data: the sign of the given active power decides whether a station
+works as rectifier or inverter, and for a link which station is the rectifier. Losses are positive: the loss of an
+element is the power at its grid-side port minus the power at its other port, both in this convention, e.g.\
+$P_{loss\_cv} = P_{dc} - P_{ac}$ for the converter.
+
+\input{program/components}
+\input{program/layers}
+\input{program/setup}
+\input{program/storage}
+\input{program/cli}

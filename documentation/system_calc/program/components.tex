@@ -1,4 +1,4 @@
-\subsection{Components and Calculation Modules}
+\subsection{Calculation Modules}
 \label{sec:model-components}
 
 Every element of Figure~\ref{fig:link-overview} is a package of its own in \texttt{components/}, so that it is
@@ -32,28 +32,27 @@ calculated and tested on its own. All packages have the layout of Table~\ref{tab
   \label{tab:component-package}
 \end{table}
 
-Table~\ref{tab:methods} lists the registered methods; the first one of a component is the default. The method is
-chosen per component in its data, so the two stations of a link can use different methods.
+The registered methods of each module are listed in Table~\ref{tab:methods} (Section~\ref{sec:calc-order}).
+
+The data of the AC network component (\texttt{AcNetworkData}, Table~\ref{tab:acnet-par}) do not enter the equations of
+Section~\ref{sec:el-ac-network}: the nominal voltage gives the PCC voltage in per unit and the default voltage of a
+case, the nominal frequency the default frequency, and the voltage band is checked.
 
 \begin{table}[!ht]
   \centering
   \small
-  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
     \toprule
-    \textbf{Module} & \textbf{Data model} & \textbf{Methods} \\
+    \textbf{Symbol} & \textbf{Quantity} & \multicolumn{1}{c}{\textbf{Unit}}
+      & \multicolumn{1}{c}{\textbf{hvdc\_lf field}} \\
     \midrule
-    \texttt{ac\_network} & \texttt{AcNetworkData} & \texttt{pcc} (voltage given at the PCC) \\
-    \texttt{ac\_line} & \texttt{AcLineData}, \texttt{AcCircuitTypeData} & \texttt{nominal\_pi}, \texttt{series} \\
-    \texttt{transformer} & \texttt{TransformerData} & \texttt{simplified}, \texttt{ideal} \\
-    \texttt{converter} & \texttt{ConverterData} & \texttt{percent\_losses}, \texttt{detailed} \\
-    \texttt{arm\_reactor} & \texttt{ReactorData} & \texttt{rl} (arm current, reactive power, losses) \\
-    \texttt{semiconductor} & \texttt{SemiconductorData} & no method: on-state voltage, conduction power and switching energy of one module, used by the \texttt{detailed} converter \\
-    \texttt{reactor} & \texttt{ReactorData} & \texttt{resistive} (DC reactor) \\
-    \texttt{dc\_line} & \texttt{DcLineData}, \texttt{ConductorData} & \texttt{resistive} \\
+    $U_n$ & nominal voltage at the PCC, line to line & kV & \texttt{u\_n\_kv} \\
+    $f_n$ & nominal frequency & Hz & \texttt{f\_hz} \\
+    $U_{min}$, $U_{max}$ & permitted PCC voltage band; a voltage outside it is a warning & pu & \texttt{u\_min\_pu}, \texttt{u\_max\_pu} \\
     \bottomrule
   \end{tabularx}
-  \caption{Calculation modules, data models and registered methods; default method first}
-  \label{tab:methods}
+  \caption{Component parameters of the AC network calculation}
+  \label{tab:acnet-par}
 \end{table}
 
 The module \texttt{presets.py} holds ready-made configurations with placeholder data, Table~\ref{tab:presets}. The

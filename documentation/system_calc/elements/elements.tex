@@ -1,9 +1,7 @@
 % =============================================================
 %  Chapter -- Element Calculation
-%  The operating range of a station and the calculation of each element;
+%  The calculation of each element;
 %  one file per subsection:
-%    operating-range.tex  quadrants of the PQ plane (Figure operating-range,
-%                      fig/operating_range.tex after the whiteboard sketch)
 %    ac-network.tex    AC network at the PCC
 %    ac-line.tex       AC line as a two-port (Figure ac-line-model)
 %    transformer.tex   converter transformer as a two-port (Figure
@@ -26,12 +24,11 @@
 \section{Element Calculation}
 \label{sec:elements}
 
-The chapter starts with the operating range of a station. Each element of a station is then calculated on its own,
+Each element of a station is calculated on its own,
 from the values at its input to those at its output, in the direction of the calculation from the AC grid towards
 the DC side. The station and link calculations of
 Sections~\ref{sec:station} and~\ref{sec:link} connect the elements.
 
-\input{elements/operating-range}
 \input{elements/ac-network}
 \input{elements/ac-line}
 \input{elements/transformer}

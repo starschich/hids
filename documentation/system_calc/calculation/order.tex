@@ -1,0 +1,43 @@
+\subsection{Order of the Calculation}
+\label{sec:calc-order}
+
+The load flow is calculated in three steps, from the element to the link:
+\begin{enumerate}
+  \item \textbf{Elements} (Section~\ref{sec:elements}): each element is calculated on its own, from the values at
+        its input to those at its output, in the direction from the AC grid towards the DC side: AC network, AC line,
+        converter transformer, converter with its arm reactors and semiconductors, DC reactor.
+  \item \textbf{Station} (Section~\ref{sec:station}): the elements of a station are calculated in a chain from the
+        PCC to the station DC terminal. The power is defined either on the AC side, at the PCC
+        (Section~\ref{sec:station-procedures}), or on the DC side, at the station DC terminal; then the PCC power is
+        iterated (Section~\ref{sec:station-dc-power}).
+  \item \textbf{Link} (Section~\ref{sec:link}): the two stations are connected by the DC line
+        (Section~\ref{sec:dc-line}). The power is defined at one of four locations (Section~\ref{sec:link-point}),
+        and the load flow procedures of Section~\ref{sec:link-procedures} find the operating point of both stations.
+\end{enumerate}
+Each element has one or more calculation methods; the method is chosen in the data of the element, so the two
+stations of a link can use different methods. Table~\ref{tab:methods} lists them; the first one of an element is
+the default.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Module} & \textbf{Data model} & \textbf{Methods} \\
+    \midrule
+    \texttt{ac\_network} & \texttt{AcNetworkData} & \texttt{pcc} (voltage given at the PCC) \\
+    \texttt{ac\_line} & \texttt{AcLineData}, \texttt{AcCircuitTypeData} & \texttt{nominal\_pi}, \texttt{series} \\
+    \texttt{transformer} & \texttt{TransformerData} & \texttt{simplified}, \texttt{ideal} \\
+    \texttt{converter} & \texttt{ConverterData} & \texttt{percent\_losses}, \texttt{detailed} \\
+    \texttt{arm\_reactor} & \texttt{ReactorData} & \texttt{rl} (arm current, reactive power, losses) \\
+    \texttt{semiconductor} & \texttt{SemiconductorData} & no method: on-state voltage, conduction power and switching energy of one module, used by the \texttt{detailed} converter \\
+    \texttt{reactor} & \texttt{ReactorData} & \texttt{resistive} (DC reactor) \\
+    \texttt{dc\_line} & \texttt{DcLineData}, \texttt{ConductorData} & \texttt{resistive} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Calculation modules, data models and registered methods; default method first}
+  \label{tab:methods}
+\end{table}
+Section~\ref{sec:examples} applies the procedures to a symmetrical monopole, Section~\ref{sec:verification} lists the
+checks of the results, and Section~\ref{sec:program} describes the program set-up.
+\FloatBarrier

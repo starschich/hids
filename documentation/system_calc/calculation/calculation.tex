@@ -1,0 +1,22 @@
+% =============================================================
+%  Chapter -- Calculation Process
+%  The calculation process of the load flow (scope: Introduction); one
+%  file per subsection:
+%    levels.tex       levels of the model (Figure link-overview)
+%    conventions.tex  sign convention, operating range and units (Figure
+%                     operating-range, fig/operating_range.tex; Table units)
+%    order.tex        order of the calculation, calculation methods
+%                     (Table methods)
+%  Figure, hand-made TikZ after hvdc-loadflow/docs/architecture.html, View 1:
+%    fig/link_modules.tex  with Glyphwright symbols (template/glyphwright,
+%                          path set in .latexmkrc)
+%  Sources: [1] hvdc_lf, src/hvdc_lf (components, station, link).
+% =============================================================
+\section{Calculation Process}
+\label{sec:calculation}
+
+This chapter describes the calculation model of a VSC HVDC system.
+
+\input{calculation/levels}
+\input{calculation/conventions}
+\input{calculation/order}
